@@ -32,8 +32,12 @@
   --cb-grid: rgba(255,255,255,.12);
   --cb-input-bg: rgba(0,0,0,.28);
   --cb-shadow: 0 6px 24px rgba(0,0,0,.45);
+  --cb-banner-wash: transparent;
   color: var(--cb-text);
-  background: var(--cb-bg-grad);
+  background:
+    linear-gradient(var(--cb-banner-wash), var(--cb-banner-wash)),
+    var(--cb-banner, none) center / cover no-repeat,
+    var(--cb-bg-grad);
   min-height: 100%;
   padding: 10px 12px 14px;
   font-size: 13px;
@@ -192,6 +196,10 @@
 .cb-btn-mini:hover { border-color: var(--cb-accent); }
 .cb-btn-mini.danger:hover { border-color: var(--cb-negative); color: var(--cb-negative); }
 .cb-btn-mini.on { color: var(--cb-positive); border-color: var(--cb-positive); }
+.cb-btn-mini.off { color: var(--cb-negative); border-color: var(--cb-negative); }
+/* v1.57 — nav undo/redo pair: the accent tint marks them as stateful tools */
+.cb-undo-btn { color: var(--cb-accent); }
+.cb-undo-btn:hover { background: color-mix(in srgb, var(--cb-accent) 18%, transparent); }
 
 .cb-empty { text-align: center; padding: 60px 20px; color: var(--cb-dim); }
 .cb-section { margin: 0 0 22px; }
@@ -216,6 +224,32 @@
   display: flex; gap: 14px; align-items: stretch; margin-bottom: 12px; flex-wrap: wrap;
 }
 .cb-id-block { flex: 1 1 340px; display: flex; flex-direction: column; gap: 6px; }
+.cb-id-row { display: flex; align-items: center; gap: 10px; }
+.cb-logo-wrap {
+  position: relative; flex: 0 0 auto;
+  width: 56px; height: 56px; border-radius: 12px; overflow: hidden;
+  border: 1px solid var(--cb-panel-border); background: var(--cb-panel);
+  box-shadow: var(--cb-shadow);
+}
+.cb-logo { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cb-logo-tools {
+  position: absolute; inset: 0; display: flex; gap: 4px;
+  align-items: center; justify-content: center;
+  background: rgba(0,0,0,.45); opacity: 0; transition: opacity .18s ease;
+}
+.cb-logo-wrap:hover .cb-logo-tools { opacity: 1; }
+.cb-logo-tools button {
+  width: 24px; height: 24px; border-radius: 6px; cursor: pointer; font-size: 11px;
+  border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.55); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.cb-logo-tools button:hover { background: rgba(0,0,0,.8); }
+.cb-logo-add {
+  flex: 0 0 auto; width: 56px; height: 56px; border-radius: 12px; cursor: pointer;
+  border: 1px dashed var(--cb-panel-border); background: transparent; color: var(--cb-dim);
+  display: inline-flex; align-items: center; justify-content: center; transition: all .15s ease;
+}
+.cb-logo-add:hover { color: var(--cb-accent); border-color: var(--cb-accent); }
 .cb-biz-name {
   font-size: 20px; font-weight: 800; letter-spacing: .02em;
   background: transparent !important; border: 1px solid transparent !important; color: var(--cb-text);
@@ -303,7 +337,7 @@
 .cb-trends { height: 380px; }
 
 /* ── hero: name block + attributes over a full-bleed banner background ── */
-.cb-hero { position: relative; overflow: hidden; border-radius: 12px; margin-bottom: 12px; }
+.cb-hero { position: relative; overflow: visible; border-radius: 12px; margin-bottom: 12px; }
 .cb-hero.has-banner {
   padding: 12px;
   border: 1px solid var(--cb-panel-border);
@@ -499,43 +533,147 @@ select.cb-role-domain:hover, select.cb-role-domain:focus { border-color: var(--r
 }
 .cb-role-eff i { color: var(--cb-positive); font-size: 9px; }
 
-/* question-mark tooltip */
+/* question-mark tooltip — v1.49 shared help component. Every mark in the
+   templates is gated by the client "hints" setting ({{#if hints}}), so one
+   switch removes all marks and their tooltips. */
 .cb-info {
   position: relative;
   background: none; border: none; color: var(--cb-dim);
   cursor: help; padding: 2px; line-height: 1; flex: 0 0 auto;
 }
+.cb-info i {
+  font-size: 9.5px; opacity: .65;
+  transition: opacity .15s ease, color .15s ease, text-shadow .15s ease;
+}
 .cb-info:hover { color: var(--role-color, var(--cb-accent)); }
+.cb-info:hover i {
+  opacity: 1; color: var(--role-color, var(--cb-accent));
+  text-shadow: 0 0 8px color-mix(in srgb, var(--cb-accent) 65%, transparent);
+}
+/* tips render above EVERYTHING (Foundry windows stack to ~1000s) — centered
+   under the mark so they never spill past the app window's side edges;
+   attr cards re-anchor left because their mark sits at the window's left */
 .cb-info .cb-tip {
   display: none;
   position: absolute;
-  top: calc(100% + 8px); right: -6px;
-  width: 225px;
+  top: calc(100% + 9px); left: 50%;
+  transform: translateX(-50%);
+  width: 240px;
   padding: 10px 12px;
-  background: var(--cb-bg);
-  border: 1px solid var(--cb-accent);
+  background:
+    radial-gradient(240px 90px at 85% -20%, color-mix(in srgb, var(--cb-accent) 14%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--cb-bg) 90%, var(--cb-accent)), var(--cb-bg) 70%);
+  border: 1px solid color-mix(in srgb, var(--cb-accent) 60%, transparent);
   border-radius: 10px;
-  box-shadow: var(--cb-shadow);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .55), 0 0 16px color-mix(in srgb, var(--cb-accent) 14%, transparent);
   color: var(--cb-text);
   font-size: 11.5px; font-weight: 500; letter-spacing: 0; text-transform: none;
   line-height: 1.45;
-  z-index: 40;
+  z-index: 99999;
   flex-direction: column; gap: 5px;
   text-align: left;
+  pointer-events: none;
 }
 .cb-info .cb-tip::before {
   content: "";
   position: absolute;
-  top: -5px; right: 10px;
+  top: -5px; left: 50%;
+  margin-left: -4px;
   width: 8px; height: 8px;
   background: var(--cb-bg);
-  border-left: 1px solid var(--cb-accent);
-  border-top: 1px solid var(--cb-accent);
+  border-left: 1px solid color-mix(in srgb, var(--cb-accent) 60%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--cb-accent) 60%, transparent);
   transform: rotate(45deg);
 }
 .cb-info .cb-tip b { color: var(--cb-accent); letter-spacing: .1em; text-transform: uppercase; font-size: 10px; }
 .cb-info .cb-tip em { color: var(--cb-positive); font-style: normal; font-size: 10.5px; }
-.cb-info:hover .cb-tip { display: flex; }
+.cb-info:hover .cb-tip { display: flex; animation: cbTipIn .18s ease; }
+@keyframes cbTipIn {
+  from { opacity: 0; transform: translate(-50%, -4px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+/* left-anchored variant (attr cards): no translateX in the animation or the
+   tip visibly snaps sideways when the keyframes release back to transform:none */
+@keyframes cbTipInLeft {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.cb-attr-card .cb-info:hover .cb-tip { animation-name: cbTipInLeft; }
+/* placement helpers — attr ? pinned to the card's top-left corner (smaller),
+   its tip re-anchored to open rightward so it can't clip at the window edge;
+   comp floats its ? right of the label line */
+.cb-attr-card { overflow: visible; }
+.cb-attr-card .cb-info {
+  position: absolute; top: 4px; left: 5px; z-index: 2;
+  margin-left: 0; padding: 0;
+}
+.cb-attr-card .cb-info i { font-size: 8.5px; opacity: .55; }
+.cb-attr-head { padding-left: 13px; }
+.cb-attr-card .cb-info .cb-tip {
+  left: -5px; right: auto;
+  transform: none;
+}
+.cb-attr-card .cb-info .cb-tip::before {
+  left: 9px; right: auto; margin-left: 0;
+}
+.cb-comp-stat .cb-info { float: right; }
+.cb-comp-stat-row { clear: both; }
+/* table-header ? marks open UPWARD over the section title — dropping into the
+   table could clip against .cb-table-wrap's scroll bounds on short rosters;
+   arrow flips to point down */
+.cb-table .cb-info { vertical-align: middle; }
+.cb-table .cb-info .cb-tip { top: auto; bottom: calc(100% + 9px); }
+.cb-table .cb-info .cb-tip::before {
+  top: auto; bottom: -5px;
+  transform: rotate(225deg);
+}
+
+/* v1.50.2 — the floating tooltip: JS teleports the hovered mark's .cb-tip into
+   a single fixed <body> singleton (#cb-tip-float), so no app window, overflow
+   rule or stacking context can cover or clip it. Inline CSS tips stay as the
+   no-JS fallback and are hidden once the controller has booted. */
+body.cb-tips-js .cb-info > .cb-tip { display: none !important; }
+#cb-tip-float {
+  display: none;
+  position: fixed; top: 0; left: 0;
+  width: 240px;
+  padding: 10px 12px;
+  background:
+    radial-gradient(240px 90px at 85% -20%, color-mix(in srgb, var(--cb-accent) 14%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--cb-bg) 90%, var(--cb-accent)), var(--cb-bg) 70%);
+  border: 1px solid color-mix(in srgb, var(--cb-accent) 60%, transparent);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .55), 0 0 16px color-mix(in srgb, var(--cb-accent) 14%, transparent);
+  color: var(--cb-text);
+  font-size: 11.5px; font-weight: 500; letter-spacing: 0; text-transform: none;
+  line-height: 1.45;
+  z-index: 2147483647; /* maximum — above every Foundry layer, full stop */
+  flex-direction: column; gap: 5px;
+  text-align: left;
+  pointer-events: none;
+}
+#cb-tip-float.cb-on { display: flex; animation: cbTipFloatIn .16s ease; }
+#cb-tip-float::before {
+  content: "";
+  position: absolute;
+  top: -5px; left: 50%;
+  margin-left: -4px;
+  width: 8px; height: 8px;
+  background: var(--cb-bg);
+  border-left: 1px solid color-mix(in srgb, var(--cb-accent) 60%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--cb-accent) 60%, transparent);
+  transform: rotate(45deg);
+}
+#cb-tip-float.cb-flip::before {
+  top: auto; bottom: -5px;
+  transform: rotate(225deg);
+}
+#cb-tip-float b { color: var(--cb-accent); letter-spacing: .1em; text-transform: uppercase; font-size: 10px; }
+#cb-tip-float em { color: var(--cb-positive); font-style: normal; font-size: 10.5px; }
+@keyframes cbTipFloatIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 
 /* assignee row */
 .cb-role-actor { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 9px; font-weight: 600; font-size: 12.5px; }
@@ -1156,13 +1294,14 @@ input.cb-comp-fig-title { border: 1px solid color-mix(in srgb, var(--fig-accent,
 .cb-fac-card {
   position: relative;
   background: var(--cb-panel); border: 1px solid var(--cb-panel-border); border-radius: 16px;
-  display: flex; flex-direction: column; overflow: hidden;
+  display: flex; flex-direction: column; overflow: visible;
   transition: transform .15s ease, box-shadow .15s ease;
 }
 .cb-fac-card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(0, 0, 0, .3); }
 /* scene hero — full-bleed image w/ readability shade + glass title plate */
 .cb-fac-hero {
   position: relative; min-height: 148px;
+  border-radius: 15px 15px 0 0; /* masks the card's rounded top now that the card doesn't clip */
   background-size: cover; background-position: center;
   display: flex; flex-direction: column; justify-content: flex-end;
   background-color: color-mix(in srgb, var(--cb-accent) 12%, var(--cb-bg));
@@ -1227,7 +1366,7 @@ input.cb-comp-fig-title { border: 1px solid color-mix(in srgb, var(--fig-accent,
 .cb-prod-card {
   position: relative;
   background: var(--cb-panel); border: 1px solid var(--cb-panel-border); border-radius: 16px;
-  display: flex; flex-direction: column; overflow: hidden;
+  display: flex; flex-direction: column; overflow: visible;
   transition: transform .15s ease, box-shadow .15s ease;
 }
 .cb-prod-card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(0, 0, 0, .3); }
@@ -1236,6 +1375,7 @@ input.cb-comp-fig-title { border: 1px solid color-mix(in srgb, var(--fig-accent,
 /* item hero — full-bleed image w/ readability shade + glass title plate */
 .cb-prod-hero {
   position: relative; min-height: 132px;
+  border-radius: 15px 15px 0 0; /* masks the card's rounded top now that the card doesn't clip */
   background-size: cover; background-position: center;
   display: flex; flex-direction: column; justify-content: space-between;
   background-color: color-mix(in srgb, var(--cb-accent) 12%, var(--cb-bg));
@@ -1528,17 +1668,454 @@ input.cb-comp-fig-title { border: 1px solid color-mix(in srgb, var(--fig-accent,
   cursor: help;
 }
 
-/* v1.39 banner backdrop — main-tab hero image stretched faintly behind every tab */
-.cb-root { position: relative; }
-.cb-app-banner {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-size: cover;
-  background-position: center;
-  opacity: 0.14;
-  filter: saturate(0.65);
+/* ── shared banner backdrop: a background LAYER inside .cb-root ────────────
+   v1.39/v1.47 parked a sibling div behind .window-content, but .cb-root's
+   own --cb-bg-grad is opaque and buried it on every tab — the main-tab hero
+   was the only place the banner ever showed. Layering the image into
+   .cb-root's background puts it above the theme gradient and below all tab
+   content. #syncBanner sets --cb-banner (and a theme-matched wash) on
+   .cb-root; without them the image layer is `none` and the wash is
+   transparent, so bannerless businesses keep the plain theme gradient. */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v1.51.0 — interaction & light. Every hover/click answer in one place.
+   Theme-var driven so all six themes get the show; reduced-motion safe.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── click: press + ripple ─────────────────────────────────────────────── */
+.cb-btn-primary, .cb-btn-ghost, .cb-btn-mini, .cb-nav-item, .cb-attr-step button, .cb-step {
+  position: relative; overflow: hidden;
 }
-/* every direct part (nav + tab sections) sits above the backdrop */
-.cb-root > * { position: relative; z-index: 1; }
+.cb-btn-ghost, .cb-btn-mini, .cb-attr-step button, .cb-step {
+  transition: transform .1s ease, box-shadow .15s ease, border-color .12s ease, background .12s ease;
+}
+.cb-btn-primary::after, .cb-btn-ghost::after, .cb-btn-mini::after, .cb-nav-item::after,
+.cb-attr-step button::after, .cb-step::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--cb-accent) 45%, transparent), transparent 62%);
+  opacity: 0;
+}
+.cb-btn-primary:active::after, .cb-btn-ghost:active::after, .cb-btn-mini:active::after,
+.cb-nav-item:active::after, .cb-attr-step button:active::after, .cb-step:active::after {
+  animation: cbRipple .38s ease-out;
+}
+@keyframes cbRipple {
+  0% { opacity: .85; transform: scale(.35); }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+.cb-btn-primary:active, .cb-btn-ghost:active, .cb-btn-mini:active,
+.cb-attr-step button:active, .cb-step:active { transform: scale(.93); }
+
+/* ── nav pills: hover lift + glow, active tab breathes light ──────────── */
+.cb-nav-item:hover {
+  transform: translateY(-1px);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--cb-accent) 70%, transparent);
+}
+.cb-nav-item.active { animation: cbTabBreathe 3.2s ease-in-out infinite; }
+@keyframes cbTabBreathe {
+  0%, 100% { box-shadow: 0 2px 10px color-mix(in srgb, var(--cb-accent) 45%, transparent); }
+  50% { box-shadow: 0 2px 18px color-mix(in srgb, var(--cb-accent) 80%, transparent); }
+}
+
+/* ── cards: lift + rim-light in their own colour + sheen sweep ────────────
+   tips float (v1.50.2), so the cards can safely re-clip their overflow */
+.cb-attr-card, .cb-fac-card, .cb-prod-card, .cb-comp-card, .cb-solution-card, .cb-role, .cb-lw, .cb-event-card { overflow: hidden; }
+.cb-role, .cb-lw, .cb-solution-card { position: relative; }
+.cb-attr-card, .cb-role, .cb-lw, .cb-prod-card, .cb-fac-card, .cb-comp-card, .cb-solution-card, .cb-event-card {
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.cb-attr-card { --rim-color: var(--attr-color, var(--cb-accent)); }
+.cb-role, .cb-lw { --rim-color: var(--role-color, var(--cb-accent)); }
+.cb-comp-card { --rim-color: var(--comp-accent, var(--cb-accent)); }
+.cb-solution-card { --rim-color: var(--ev-accent, var(--cb-accent)); }
+.cb-event-card { --rim-color: var(--ev-accent); }
+.cb-attr-card:hover, .cb-role:hover, .cb-lw:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--rim-color) 50%, var(--cb-panel-border));
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--rim-color) 18%, rgba(0, 0, 0, .32)),
+              0 0 16px color-mix(in srgb, var(--rim-color) 16%, transparent);
+}
+.cb-prod-card:hover, .cb-fac-card:hover {
+  border-color: color-mix(in srgb, var(--cb-accent) 45%, var(--cb-panel-border));
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .3), 0 0 16px color-mix(in srgb, var(--cb-accent) 16%, transparent);
+}
+.cb-comp-card:hover {
+  border-color: color-mix(in srgb, var(--rim-color) 50%, var(--cb-panel-border));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .25), 0 0 16px color-mix(in srgb, var(--rim-color) 18%, transparent);
+}
+.cb-event-card:hover { border-color: color-mix(in srgb, var(--rim-color) 55%, var(--cb-panel-border)); }
+/* the sweep itself — one pass per hover, re-arms when you leave and return */
+.cb-attr-card::after, .cb-role::after, .cb-lw::after, .cb-prod-card::after, .cb-fac-card::after,
+.cb-comp-card::after, .cb-solution-card::after, .cb-event-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+  background: linear-gradient(100deg, transparent 38%, color-mix(in srgb, var(--rim-color, var(--cb-accent)) 12%, transparent) 50%, transparent 62%);
+  transform: translateX(-140%);
+}
+.cb-attr-card:hover::after, .cb-role:hover::after, .cb-lw:hover::after, .cb-prod-card:hover::after,
+.cb-fac-card:hover::after, .cb-comp-card:hover::after, .cb-solution-card:hover::after,
+.cb-event-card:hover::after { animation: cbSheen .7s ease; }
+@keyframes cbSheen {
+  from { transform: translateX(-140%); }
+  to { transform: translateX(140%); }
+}
+
+/* ── attribute gauges: numeral pops, bars shimmer ─────────────────────── */
+.cb-attr-val { display: inline-block; transition: transform .18s ease, text-shadow .18s ease; }
+.cb-attr-card:hover .cb-attr-val {
+  transform: scale(1.09);
+  text-shadow: 0 0 16px color-mix(in srgb, var(--attr-color) 65%, transparent);
+}
+.cb-attr-bar div { position: relative; }
+.cb-attr-bar div::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .5), transparent);
+  transform: translateX(-100%);
+  animation: cbGaugeShimmer 2.6s ease-in-out infinite;
+}
+@keyframes cbGaugeShimmer {
+  60%, 100% { transform: translateX(100%); }
+}
+
+/* ── ? marks: a slow halo so newcomers notice them ────────────────────── */
+.cb-info::after {
+  content: ""; position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
+  animation: cbQHalo 3.4s ease-out infinite;
+}
+@keyframes cbQHalo {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--cb-accent) 40%, transparent); opacity: 1; }
+  70%, 100% { box-shadow: 0 0 0 7px transparent; opacity: 0; }
+}
+
+/* ── tables: a light-bar slides into the hovered row ──────────────────── */
+.cb-table td:first-child { box-shadow: inset 0 0 0 0 transparent; transition: box-shadow .18s ease; }
+.cb-table tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 0 var(--cb-accent); }
+
+/* ── sliders: lit thumbs ─────────────────────────────────────────────── */
+.cb-root input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; height: 20px; cursor: pointer; }
+.cb-root input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 2px;
+  background: color-mix(in srgb, var(--cb-accent) 32%, var(--cb-grid));
+}
+.cb-root input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; margin-top: -5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--cb-accent) 55%, white), var(--cb-accent));
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .5), 0 0 0 3px color-mix(in srgb, var(--cb-accent) 22%, transparent);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.cb-root input[type="range"]:hover::-webkit-slider-thumb,
+.cb-root input[type="range"]:active::-webkit-slider-thumb,
+.cb-root input[type="range"]:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.2);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .5), 0 0 12px color-mix(in srgb, var(--cb-accent) 75%, transparent),
+              0 0 0 4px color-mix(in srgb, var(--cb-accent) 30%, transparent);
+}
+.cb-root input[type="range"]::-moz-range-track {
+  height: 4px; border-radius: 2px;
+  background: color-mix(in srgb, var(--cb-accent) 32%, var(--cb-grid));
+}
+.cb-root input[type="range"]::-moz-range-thumb {
+  width: 14px; height: 14px; border: none; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--cb-accent) 55%, white), var(--cb-accent));
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .5), 0 0 0 3px color-mix(in srgb, var(--cb-accent) 22%, transparent);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.cb-root input[type="range"]:hover::-moz-range-thumb,
+.cb-root input[type="range"]:active::-moz-range-thumb {
+  transform: scale(1.2);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .5), 0 0 12px color-mix(in srgb, var(--cb-accent) 75%, transparent),
+              0 0 0 4px color-mix(in srgb, var(--cb-accent) 30%, transparent);
+}
+
+/* ── inputs: focus light-ring ────────────────────────────────────────── */
+.cb-root input:focus, .cb-root select:focus, .cb-root textarea:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--cb-accent) 65%, var(--cb-panel-border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cb-accent) 22%, transparent);
+}
+
+/* ── hero: ambient accent glow drifting behind the numbers ────────────── */
+.cb-hero::after {
+  content: ""; position: absolute; inset: -25%; pointer-events: none;
+  background: radial-gradient(45% 60% at 30% 40%, color-mix(in srgb, var(--cb-accent) 16%, transparent), transparent 70%);
+  animation: cbAmbience 8s ease-in-out infinite alternate;
+}
+@keyframes cbAmbience {
+  from { transform: translate3d(-6%, -3%, 0) scale(1); opacity: .75; }
+  to { transform: translate3d(8%, 5%, 0) scale(1.18); opacity: 1; }
+}
+
+/* ── crisis cards breathe menace (urgent keeps its faster alarm pulse) ── */
+.cb-event-card.cat-crisis:not(.urgent) { animation: cbMenace 3.4s ease-in-out infinite; }
+@keyframes cbMenace {
+  0%, 100% { box-shadow: 0 0 10px color-mix(in srgb, var(--ev-accent) 20%, transparent); }
+  50% { box-shadow: 0 0 22px color-mix(in srgb, var(--ev-accent) 45%, transparent); }
+}
+
+/* ── stat dials: track brightens under the cursor ─────────────────────── */
+.cb-stat:hover .cb-stat-track u {
+  filter: brightness(1.25) drop-shadow(0 0 3px var(--role-color, var(--cb-accent)));
+}
+
+/* ── medallion: badge heartbeat; the ring spins up under the cursor ───── */
+.cb-ic-badge { animation: cbBeat 1.7s ease-in-out infinite; }
+@keyframes cbBeat {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.18); }
+  24% { transform: scale(1); }
+}
+#cb-canvas-icon:hover .cb-ic-ring {
+  animation: cbRingSpin 2.4s linear infinite;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .55), 0 0 22px var(--cbic-glow);
+}
+@keyframes cbRingSpin { to { transform: rotate(360deg); } }
+
+/* ── motion-safety: honour the OS preference ──────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .cb-attr-card::after, .cb-role::after, .cb-lw::after, .cb-prod-card::after, .cb-fac-card::after,
+  .cb-comp-card::after, .cb-solution-card::after, .cb-event-card::after,
+  .cb-info::after, .cb-attr-bar div::after, .cb-hero::after, .cb-nav-item.active,
+  .cb-ic-badge, .cb-event-card.cat-crisis:not(.urgent) { animation: none !important; }
+  .cb-attr-card:hover, .cb-role:hover, .cb-lw:hover, .cb-prod-card:hover,
+  .cb-fac-card:hover, .cb-comp-card:hover, .cb-event-card:hover, .cb-nav-item:hover { transform: none !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v1.52.0 — entrances & drag light. `backwards` fill (never `both`) so hover
+   transforms work again the instant the entrance ends.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── portraits develop like a flash photo when a face is assigned ───────── */
+.cb-role-portrait, .cb-lw-portrait {
+  animation: cbPortraitIn .6s cubic-bezier(.2, 1.1, .35, 1) backwards;
+}
+@keyframes cbPortraitIn {
+  0% { transform: scale(.55) rotate(-5deg); opacity: 0; filter: brightness(2.6) saturate(0) blur(2px); }
+  55% { opacity: 1; }
+  100% { transform: none; opacity: 1; filter: none; }
+}
+.cb-role-side.empty i, .cb-lw-side.empty i { animation: cbPopIn .45s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+@keyframes cbPopIn {
+  from { transform: scale(.3); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+/* and they lean in when you study the card */
+.cb-role-side img, .cb-lw-side img { transition: transform .3s ease; }
+.cb-role:hover .cb-role-side img, .cb-lw:hover .cb-lw-side img { transform: scale(1.08); }
+
+/* ── lists rise in, staggered (event cards + journal lines) ────────────── */
+@keyframes cbRise {
+  from { opacity: 0; transform: translateY(10px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+.cb-event-card { animation: cbRise .38s cubic-bezier(.2, .9, .3, 1) backwards; }
+.cb-event-card:nth-child(2) { animation-delay: .05s; }
+.cb-event-card:nth-child(3) { animation-delay: .1s; }
+.cb-event-card:nth-child(4) { animation-delay: .15s; }
+.cb-event-card:nth-child(5) { animation-delay: .2s; }
+.cb-event-card:nth-child(6) { animation-delay: .25s; }
+.cb-event-card:nth-child(7) { animation-delay: .3s; }
+.cb-event-card:nth-child(8) { animation-delay: .35s; }
+.cb-event-card:nth-child(n+9) { animation-delay: .4s; }
+.cb-log-line { animation: cbRise .3s cubic-bezier(.2, .9, .3, 1) backwards; }
+.cb-log-line:nth-child(2) { animation-delay: .04s; }
+.cb-log-line:nth-child(3) { animation-delay: .08s; }
+.cb-log-line:nth-child(4) { animation-delay: .12s; }
+.cb-log-line:nth-child(5) { animation-delay: .16s; }
+.cb-log-line:nth-child(6) { animation-delay: .2s; }
+.cb-log-line:nth-child(7) { animation-delay: .24s; }
+.cb-log-line:nth-child(8) { animation-delay: .28s; }
+.cb-log-line:nth-child(9) { animation-delay: .32s; }
+.cb-log-line:nth-child(10) { animation-delay: .36s; }
+.cb-log-line:nth-child(n+11) { animation-delay: .4s; }
+
+/* ── drop targets ignite while something hovers over them ─────────────── */
+.cb-drag-hot {
+  border-color: var(--cb-accent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cb-accent) 45%, transparent),
+              0 0 18px color-mix(in srgb, var(--cb-accent) 35%, transparent) !important;
+  animation: cbDragPulse 1s ease-in-out infinite;
+}
+@keyframes cbDragPulse {
+  50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--cb-accent) 65%, transparent),
+                    0 0 26px color-mix(in srgb, var(--cb-accent) 55%, transparent) !important; }
+}
+
+/* ── keyboard focus gets the same light as a mouse hover ──────────────── */
+.cb-btn-primary:focus-visible, .cb-btn-ghost:focus-visible, .cb-btn-mini:focus-visible,
+.cb-nav-item:focus-visible, .cb-step:focus-visible, .cb-attr-step button:focus-visible,
+.cb-info:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cb-accent) 30%, transparent),
+              0 0 12px color-mix(in srgb, var(--cb-accent) 45%, transparent);
+}
+
+/* ── motion-safety additions for v1.52 ──────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .cb-role-portrait, .cb-lw-portrait, .cb-role-side.empty i, .cb-lw-side.empty i,
+  .cb-event-card, .cb-log-line, .cb-drag-hot { animation: none !important; }
+  .cb-role:hover .cb-role-side img, .cb-lw:hover .cb-lw-side img { transform: none !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v1.58 — the Week Gazette, aged broadsheet edition. The whole paper uses a
+   FIXED parchment palette (never theme variables — a newspaper does not
+   re-ink itself per theme): stained cream stock, iron-gall ink, seal-red and
+   ledger-green verdicts, double hairline rules, dotted leaders. The window
+   itself springs down from above; the paper column lives inside.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* fly-in: the whole dialog window drops in from above and settles */
+.cb-gazette { animation: cbGazetteIn .55s cubic-bezier(.18,1.25,.32,1) backwards; transform-origin: center; }
+@keyframes cbGazetteIn {
+  from { transform: scale(.45) rotate(-.8deg); opacity: 0; }
+  to { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.cb-gazette .window-content { padding: 0; background: transparent; }
+
+/* the paper — parchment stock with edge darkening, stains and a center fold */
+.cb-gazette-paper {
+  --gz-ink: #33291a;
+  --gz-ink-soft: rgba(51,41,26,.62);
+  --gz-ink-faint: rgba(51,41,26,.38);
+  --gz-rule: rgba(51,41,26,.55);
+  --gz-up: #2e5b3f;
+  --gz-down: #7e2f1e;
+  --gz-gold: #6b4f1d;
+  padding: 18px 22px 12px;
+  max-height: 68vh; overflow-y: auto;
+  color: var(--gz-ink);
+  background:
+    radial-gradient(140px 60px at 12% 8%, rgba(146,106,44,.14), transparent 70%),
+    radial-gradient(220px 90px at 88% 92%, rgba(120,84,32,.16), transparent 70%),
+    radial-gradient(90px 220px at 96% 10%, rgba(146,106,44,.10), transparent 70%),
+    radial-gradient(120% 100% at 50% 50%, transparent 55%, rgba(94,66,24,.22) 100%),
+    linear-gradient(180deg, transparent calc(50% - 1px), rgba(94,66,24,.08) 50%, transparent calc(50% + 1px)),
+    #ecd9ae;
+  font-size: 13px; line-height: 1.45;
+  border-radius: 2px;
+  box-shadow: inset 0 0 34px rgba(94,66,24,.18);
+}
+.cb-gz-mast {
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  padding-bottom: 8px;
+  border-bottom: 3px double var(--gz-rule);
+  text-align: center;
+}
+.cb-gz-flag { color: var(--gz-gold); font-size: 12px; opacity: .9; }
+.cb-gz-titleblock h2 {
+  margin: 0;
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  font-size: 23px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--gz-ink);
+}
+.cb-gz-sub {
+  margin-top: 2px; font-size: 9px; letter-spacing: .62em; text-indent: .62em;
+  text-transform: uppercase; color: var(--gz-gold);
+}
+.cb-gz-meta {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 2px; font-size: 9px; letter-spacing: .22em; text-transform: uppercase; color: var(--gz-ink-soft);
+  border-bottom: 1px solid var(--gz-rule);
+}
+.cb-gz-metarule { flex: 1; height: 1px; background: var(--gz-rule); }
+
+/* headline verdict */
+.cb-gz-headline { text-align: center; padding: 14px 0 12px; }
+.cb-gz-htext {
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  font-size: 15px; font-weight: 700; letter-spacing: .3em; text-indent: .3em; text-transform: uppercase;
+}
+.cb-gz-headline.up .cb-gz-htext { color: var(--gz-up); }
+.cb-gz-headline.down .cb-gz-htext { color: var(--gz-down); }
+.cb-gz-hnum {
+  margin-top: 2px;
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  font-size: 42px; font-weight: 800; line-height: 1.05;
+}
+.cb-gz-headline.up .cb-gz-hnum { color: var(--gz-up); }
+.cb-gz-headline.down .cb-gz-hnum { color: var(--gz-down); }
+.cb-gz-hsub { margin-top: 4px; font-size: 10px; letter-spacing: .28em; text-transform: uppercase; color: var(--gz-ink-soft); }
+.cb-gz-hsub b { color: var(--gz-ink); }
+
+/* two columns: ledger | side rail */
+.cb-gz-cols { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; padding-top: 10px; }
+.cb-gz-ledger h4, .cb-gz-side h4, .cb-gz-trend h4 {
+  margin: 0 0 8px; font-size: 9px; letter-spacing: .5em; text-indent: .5em; text-transform: uppercase;
+  color: var(--gz-gold); border-bottom: 1px solid var(--gz-rule);
+  padding-bottom: 5px; text-align: center;
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+}
+.cb-gz-line { display: flex; align-items: baseline; gap: 6px; padding: 2.5px 0; }
+.cb-gz-line em { font-style: normal; color: var(--gz-ink); }
+.cb-gz-line b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cb-gz-line.income b { color: var(--gz-up); }
+.cb-gz-line.expense b { color: var(--gz-down); }
+.cb-gz-dots { flex: 1; border-bottom: 1px dotted var(--gz-ink-soft); transform: translateY(-3px); }
+.cb-gz-netrow {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-top: 8px; padding-top: 6px;
+  border-top: 3px double var(--gz-rule);
+  font-size: 12px; letter-spacing: .18em; text-transform: uppercase;
+}
+.cb-gz-netrow b { font-size: 16px; font-weight: 800; }
+.cb-gz-netrow.up b { color: var(--gz-up); }
+.cb-gz-netrow.down b { color: var(--gz-down); }
+
+/* story-event box, inked per category like a stamped memo */
+.cb-gz-box {
+  --gz-box: var(--gz-gold);
+  border: 1px solid color-mix(in srgb, var(--gz-box) 70%, transparent);
+  border-radius: 3px; padding: 9px 11px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gz-box) 12%, transparent), transparent 65%);
+}
+.cb-gz-box.global, .cb-gz-box.neutral { --gz-box: #6b4f1d; }
+.cb-gz-box.business, .cb-gz-box.product { --gz-box: #2f5670; }
+.cb-gz-box.leadership, .cb-gz-box.personnel { --gz-box: #5d4682; }
+.cb-gz-box.competition { --gz-box: #8a4a1f; }
+.cb-gz-box.facility { --gz-box: #3d6b4f; }
+.cb-gz-box.problem { --gz-box: #93521f; }
+.cb-gz-box.danger, .cb-gz-box.crisis { --gz-box: #7e2f1e; }
+.cb-gz-box.quiet { --gz-box: var(--gz-ink-soft); text-align: center; }
+.cb-gz-boxhead { font-size: 8px; letter-spacing: .5em; text-indent: .5em; text-transform: uppercase; color: var(--gz-box); text-align: center; }
+.cb-gz-box h5 {
+  margin: 4px 0 4px; font-size: 13px; text-align: center; color: var(--gz-ink);
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+}
+.cb-gz-box p { margin: 0; font-size: 12px; color: var(--gz-ink-soft); font-style: italic; }
+.cb-gz-boxfoot { margin-top: 6px; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--gz-box); text-align: center; }
+
+/* attribute shift chips + notices */
+.cb-gz-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; justify-content: center; }
+.cb-gz-chip {
+  padding: 2px 9px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .06em;
+  border: 1px solid currentColor;
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+}
+.cb-gz-chip.up { color: var(--gz-up); background: rgba(46,91,63,.10); }
+.cb-gz-chip.down { color: var(--gz-down); background: rgba(126,47,30,.10); }
+.cb-gz-notices { margin-top: 10px; display: grid; gap: 4px; }
+.cb-gz-notice { font-size: 11px; font-style: italic; color: var(--gz-ink-soft); }
+.cb-gz-notice.warn { color: var(--gz-down); font-style: normal; }
+
+/* v1.58 — bottom broadsheet trend, inked on the same stock */
+.cb-gz-trend { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--gz-rule); }
+.cb-gz-trend-canvas { display: block; width: 100%; height: 104px; }
+.cb-gz-trend-legend { display: flex; gap: 12px; margin: 0 0 4px; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--gz-ink-soft); }
+.cb-gz-trend-legend .net::before { content: '— '; color: var(--gz-ink); font-weight: 700; }
+.cb-gz-trend-legend .cash::before { content: '· · '; color: var(--gz-ink-soft); font-weight: 700; letter-spacing: 0; }
+.cb-gz-trend-x {
+  display: flex; justify-content: space-between;
+  font-size: 8px; letter-spacing: .18em; text-transform: uppercase; color: var(--gz-ink-soft);
+}
+
+.cb-gz-foot {
+  margin-top: 14px; padding-top: 7px;
+  border-top: 1px solid var(--gz-rule);
+  text-align: center; font-size: 8px; letter-spacing: .34em; text-indent: .34em; text-transform: uppercase;
+  color: var(--gz-ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-gazette { animation: none !important; }
+}

@@ -15,7 +15,22 @@
         {{#unless business.banner}}{{#if canEdit}}
         <button type="button" class="cb-banner-add" data-action="uploadBanner"><i class="fas fa-image"></i> {{localize "CYBUS.Main.AddBanner"}}</button>
         {{/if}}{{/unless}}
-        <input class="cb-biz-name" type="text" value="{{business.name}}" data-edit="business.name" {{#unless canEdit}}disabled{{/unless}} placeholder="{{localize "CYBUS.App.BusinessName"}}">
+        <div class="cb-id-row">
+          {{#if business.logo}}
+          <div class="cb-logo-wrap">
+            <img class="cb-logo" src="{{business.logo}}" alt="">
+            {{#if canEdit}}
+            <span class="cb-logo-tools">
+              <button type="button" data-action="uploadLogo" title="{{localize "CYBUS.Main.ChangeLogo"}}"><i class="fas fa-image"></i></button>
+              <button type="button" data-action="clearLogo" title="{{localize "CYBUS.Main.RemoveLogo"}}"><i class="fas fa-xmark"></i></button>
+            </span>
+            {{/if}}
+          </div>
+          {{else if canEdit}}
+          <button type="button" class="cb-logo-add" data-action="uploadLogo" title="{{localize "CYBUS.Main.AddLogo"}}"><i class="fas fa-image"></i></button>
+          {{/if}}
+          <input class="cb-biz-name" type="text" value="{{business.name}}" data-edit="business.name" {{#unless canEdit}}disabled{{/unless}} placeholder="{{localize "CYBUS.App.BusinessName"}}">
+        </div>
       <textarea class="cb-desc" data-edit="business.description" {{#unless canEdit}}disabled{{/unless}} placeholder="{{localize "CYBUS.App.Description"}}">{{business.description}}</textarea>
     </div>
 
@@ -25,6 +40,7 @@
       <div class="cb-ha-card">
         <div class="cb-ha-row">
           <span class="cb-ha-label"><i class="fas fa-coins"></i> {{localize "CYBUS.Main.Cash"}}</span>
+          {{#if hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Tips.Cash"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Tips.Cash"}}</span></button>{{/if}}
           <input class="cb-ha-cash" type="number" value="{{business.treasury.cash}}" data-edit="business.cash" {{#unless canEdit}}disabled{{/unless}}>
         </div>
         <div class="cb-ha-row cb-ha-weekrow">
@@ -57,6 +73,7 @@
           <button type="button" class="cb-btn-ghost" data-action="exportState" title="{{localize "CYBUS.Data.ExportHint"}}"><i class="fas fa-file-export"></i></button>
           <button type="button" class="cb-btn-ghost" data-action="importState" title="{{localize "CYBUS.Data.ImportHint"}}"><i class="fas fa-file-import"></i></button>
           {{/if}}
+          <button type="button" class="cb-btn-ghost" data-action="resetBusiness" title="{{localize "CYBUS.Main.ResetHint"}}"><i class="fas fa-clock-rotate-left"></i> {{localize "CYBUS.Main.Reset"}}</button>
           <button type="button" class="cb-btn-ghost cb-danger" data-action="deleteBusiness"><i class="fas fa-trash"></i> {{localize "CYBUS.App.Delete"}}</button>
         </div>
         {{/if}}
@@ -67,7 +84,7 @@
     <div class="cb-attr-row">
       {{#each attrs as |a|}}
       <div class="cb-attr-card attr-{{a.key}}">
-        <div class="cb-attr-head"><i class="{{a.icon}}"></i><span>{{a.label}}</span></div>
+        <div class="cb-attr-head"><i class="{{a.icon}}"></i><span>{{a.label}}</span>{{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize (concat "CYBUS.Tips.Attr." a.key)}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize (concat "CYBUS.Tips.Attr." a.key)}}</span></button>{{/if}}</div>
         <div class="cb-attr-val">{{a.value}}</div>
         {{#if ../canEdit}}
         <div class="cb-attr-step">
@@ -90,6 +107,7 @@
       {{#if projection}}
       <div class="cb-panel cb-panel-preview">
         <h4><i class="fas fa-calculator"></i> {{localize "CYBUS.Main.WeekPreview"}}
+          {{#if hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Tips.Preview"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Tips.Preview"}}</span></button>{{/if}}
           <button type="button" class="cb-ha-link" data-action="weekPreview" title="{{localize "CYBUS.Main.PreviewHint"}}"><i class="fas fa-up-right-from-square"></i></button>
         </h4>
         <div class="cb-pv-lines">
@@ -105,12 +123,12 @@
       {{/if}}
     </div>
     <div class="cb-panel">
-      <h4><i class="fas fa-chart-line"></i> {{localize "CYBUS.Main.ProfitHistory"}}</h4>
+      <h4><i class="fas fa-chart-line"></i> {{localize "CYBUS.Main.ProfitHistory"}}{{#if hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Tips.History"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Tips.History"}}</span></button>{{/if}}</h4>
       <canvas id="cb-profit" class="cb-canvas cb-profit"></canvas>
     </div>
     <div class="cb-stack">
       <div class="cb-panel cb-spend-panel">
-        <h4><i class="fas fa-sliders"></i> {{localize "CYBUS.Main.WeeklySpend"}}</h4>
+        <h4><i class="fas fa-sliders"></i> {{localize "CYBUS.Main.WeeklySpend"}}{{#if hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Tips.Spend"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Tips.Spend"}}</span></button>{{/if}}</h4>
         <label>{{localize "CYBUS.Spend.Marketing"}} <span class="cb-hint">{{localize "CYBUS.Spend.MarketingHint"}}</span></label>
         <input type="range" min="0" max="5" step="1" value="{{business.spend.marketing}}" data-edit="spend.marketing" {{#unless canEdit}}disabled{{/unless}}>
         <label>{{localize "CYBUS.Spend.Maintenance"}} <span class="cb-hint">{{localize "CYBUS.Spend.MaintenanceHint"}}</span></label>

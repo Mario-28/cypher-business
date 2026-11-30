@@ -7,6 +7,34 @@
 
 import { clamp } from '../constants.mjs';
 
+/* ── v1.52.0 — graph animation. Charts tween into their data instead of
+   snapping: the radar inflates from the centre, line charts sweep left→
+   right with a lit pen-head. Per-canvas WeakMap state; a new draw call
+   re-targets any in-flight tween. Reduced-motion jumps straight to final. ── */
+const anim = new WeakMap();
+function stateFor(canvas) {
+  let s = anim.get(canvas);
+  if (!s) { s = { raf: 0, last: null }; anim.set(canvas, s); }
+  return s;
+}
+const reducedMotion = () =>
+  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+/** Drive onFrame(eased 0→1) over `dur` ms; replaces any in-flight tween on this canvas. */
+function tween(canvas, dur, onFrame) {
+  const s = stateFor(canvas);
+  if (s.raf) cancelAnimationFrame(s.raf);
+  if (reducedMotion()) { onFrame(1); return; }
+  const t0 = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - t0) / dur);
+    onFrame(easeOutCubic(t));
+    s.raf = t < 1 ? requestAnimationFrame(step) : 0;
+  };
+  s.raf = requestAnimationFrame(step);
+}
+
 function cssVar(el, name, fallback) {
   const v = getComputedStyle(el).getPropertyValue(name).trim();
   return v || fallback;
@@ -25,7 +53,7 @@ function setupCanvas(canvas) {
 }
 
 /** Hexagonal radar for the six business attributes. attrs: {profit: n, …} */
-export function drawRadar(canvas, attrs, order) {
+function paintRadar(canvas, attrs, order) {
   const { ctx, w, h } = setupCanvas(canvas);
   const cx = w / 2, cy = h / 2;
   const R = Math.min(w, h) / 2 - 34;
@@ -97,7 +125,7 @@ export function drawRadar(canvas, attrs, order) {
 }
 
 /** Line chart of weekly net income with cash trajectory. history: [{net, cash}] */
-export function drawProfit(canvas, history) {
+function paintProfit(canvas, history, progress = 1) {
   const { ctx, w, h } = setupCanvas(canvas);
   const accent = cssVar(canvas, '--cb-accent', '#c9a227');
   const positive = cssVar(canvas, '--cb-positive', '#6fce8b');
@@ -120,7 +148,7 @@ export function drawProfit(canvas, history) {
   const x = (i) => pad.l + (data.length === 1 ? iw / 2 : (i / (data.length - 1)) * iw);
   const y = (v) => pad.t + ih / 2 - (v / maxAbs) * (ih / 2 - 6);
 
-  // zero line
+  // zero line (always fully drawn — it's the axis)
   ctx.strokeStyle = grid;
   ctx.setLineDash([4, 4]);
   ctx.beginPath();
@@ -128,6 +156,14 @@ export function drawProfit(canvas, history) {
   ctx.lineTo(w - pad.r, y(0));
   ctx.stroke();
   ctx.setLineDash([]);
+
+  // the pen only reaches this far across the chart while sweeping in
+  if (progress < 1) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, pad.l + iw * progress, h);
+    ctx.clip();
+  }
 
   // net line, colored per segment sign
   for (let i = 0; i < data.length - 1; i++) {
@@ -145,7 +181,36 @@ export function drawProfit(canvas, history) {
     ctx.fillStyle = nets[i] >= 0 ? positive : negative;
     ctx.fill();
   }
-  // scale labels
+
+  if (progress < 1) {
+    ctx.restore();
+    // lit pen-head riding the reveal frontier
+    const fx = pad.l + iw * progress;
+    let px = x(0), py = y(nets[0]), pr = 3 * progress;
+    if (data.length > 1) {
+      for (let i = 0; i < data.length - 1; i++) {
+        if (fx >= x(i) && fx <= x(i + 1)) {
+          const t = (fx - x(i)) / (x(i + 1) - x(i) || 1);
+          px = x(i) + (x(i + 1) - x(i)) * t;
+          py = y(nets[i]) + (y(nets[i + 1]) - y(nets[i])) * t;
+          break;
+        }
+      }
+      px = Math.min(px, x(data.length - 1));
+    }
+    ctx.save();
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(px, py, Math.max(2, pr), 0, Math.PI * 2);
+    ctx.fillStyle = '#fffbe8';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // scale labels fade in with the sweep
+  ctx.save();
+  ctx.globalAlpha = progress;
   ctx.font = '10px sans-serif';
   ctx.fillStyle = text;
   ctx.textAlign = 'right';
@@ -155,6 +220,7 @@ export function drawProfit(canvas, history) {
   ctx.fillText(data[0].label ?? '', pad.l, h - 6);
   ctx.textAlign = 'right';
   ctx.fillText(data[data.length - 1].label ?? '', w - pad.r, h - 6);
+  ctx.restore();
 }
 
 /** Trend series definitions: money flows on the left axis, attributes (0–10) on the right. */
@@ -174,7 +240,7 @@ export const TREND_SERIES = [
 const seriesValue = (h, key) => (h[key] ?? h.attrs?.[key] ?? null);
 
 /** Multi-series line chart across recorded weeks. active: {key: bool} */
-export function drawTrends(canvas, history, active) {
+function paintTrends(canvas, history, active, progress = 1) {
   const { ctx, w, h } = setupCanvas(canvas);
   const dim = cssVar(canvas, '--cb-dim', '#999');
   const grid = cssVar(canvas, '--cb-grid', 'rgba(255,255,255,.12)');
@@ -216,9 +282,20 @@ export function drawTrends(canvas, history, active) {
     ctx.fillText('0', w - pad.r + 6, yA(0));
   }
   ctx.fillStyle = dim; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.save();
+  ctx.globalAlpha = progress;
   ctx.fillText(data[0].label ?? `W${data[0].index}`, pad.l, h - 6);
   ctx.textAlign = 'right';
   ctx.fillText(data[data.length - 1].label ?? `W${data[data.length - 1].index}`, w - pad.r, h - 6);
+  ctx.restore();
+
+  // the pen only reaches this far while sweeping in
+  if (progress < 1) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, pad.l + iw * progress, h);
+    ctx.clip();
+  }
 
   // series
   for (const s of on) {
@@ -252,4 +329,34 @@ export function drawTrends(canvas, history, active) {
       break;
     }
   }
+
+  if (progress < 1) ctx.restore();
+}
+
+/* ── animated public entry points (v1.52.0) ─────────────────────────────── */
+
+/** Radar: the polygon inflates from the centre to the live values (~640 ms).
+ *  Repeated calls re-target any in-flight tween from wherever it is now. */
+export function drawRadar(canvas, attrs, order) {
+  const s = stateFor(canvas);
+  const target = order.map((k) => clamp(attrs[k] ?? 0, 0, 10));
+  const from = Array.isArray(s.last) && s.last.length === order.length ? s.last : order.map(() => 0);
+  tween(canvas, 640, (p) => {
+    const cur = target.map((v, i) => from[i] + (v - from[i]) * p);
+    s.last = cur;
+    paintRadar(canvas, Object.fromEntries(order.map((k, i) => [k, cur[i]])), order);
+  });
+}
+
+/** Profit line: sweeps left→right with a lit pen-head (~680 ms). */
+export function drawProfit(canvas, history) {
+  if (!history?.length) { paintProfit(canvas, history, 1); return; }
+  tween(canvas, 680, (p) => paintProfit(canvas, history, p));
+}
+
+/** Trends: same reveal sweep, one frontier shared by every active series. */
+export function drawTrends(canvas, history, active) {
+  const hasData = history?.length && TREND_SERIES.some((s) => active[s.key] && history.some((hh) => seriesValue(hh, s.key) != null));
+  if (!hasData) { paintTrends(canvas, history, active, 1); return; }
+  tween(canvas, 720, (p) => paintTrends(canvas, history, active, p));
 }

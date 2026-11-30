@@ -19,10 +19,10 @@ import { CbRulebook } from './rulebook.mjs';
 import { armLink, isLinkWaiting, initRollLink, LINK_TTL_MS } from './roll-link.mjs';
 import { renovate, renovateCost, RENOVATE_GAIN } from '../engine/facilities.mjs';
 import { currentDateLabel, dateLabelAfterDays, calendariaActive, openCalendaria, syncBusinessCalendarNotes, clearBusinessCalendarNotes } from '../calendaria.mjs';
-import { THEMES, DEFAULT_THEME, THEME_SETTING } from '../themes.mjs';
+import { DEFAULT_THEME, THEME_SETTING } from '../themes.mjs';
 import { drawRadar, drawProfit, drawTrends, TREND_SERIES } from './graphs.mjs';
 import { openWeekPreview, openTrends } from './reports.mjs';
-import { requestWeekRun, runAllWeeksAsGm, broadcastStateChanged } from '../sockets.mjs';
+import { requestWeekRun, runAllWeeksAsGm, undoWeekAsGm, redoWeekAsGm, resetBusinessAsGm, broadcastStateChanged } from '../sockets.mjs';
 
 
 /**
@@ -229,8 +229,14 @@ const ATTR_ICONS = {
 
 /** Live app instances, so socket updates can refresh every open window. */
 const openApps = new Set();
-export function refreshApps() {
-  for (const app of openApps) app.refresh();
+export function refreshApps(weekClosed = null) {
+  for (const app of openApps) app.refresh(weekClosed);
+}
+
+/** GM revoked player access while a player had the window open — close it. */
+export function closeAppsForPlayers() {
+  if (game.user.isGM) return;
+  for (const app of openApps) if (app.rendered) app.close();
 }
 
 /**
@@ -279,6 +285,11 @@ export async function resolveLinkedRoll({ businessId, eventId, solutionIndex, ou
 
 /** Bring an already-open window to the front, or open a fresh one. */
 export function focusOrOpenApp(businessId = null) {
+  // GM master switch off = players keep out entirely
+  if (!game.user.isGM && !game.settings.get(MODULE_ID, 'playersAccess')) {
+    ui.notifications.warn(game.i18n.localize('CYBUS.App.PlayersBlocked'));
+    return null;
+  }
   for (const app of openApps) {
     if (app.rendered) {
       if (businessId) app.businessId = businessId;
@@ -310,11 +321,16 @@ export class CypherBusinessApp extends HandlebarsApplicationMixin(ApplicationV2)
       switchTab: CypherBusinessApp.#switchTab,
       runWeek: CypherBusinessApp.#runWeek,
       runAllWeeks: CypherBusinessApp.#runAllWeeks,
+      undoWeek: CypherBusinessApp.#undoWeek,
+      redoWeek: CypherBusinessApp.#redoWeek,
+      resetBusiness: CypherBusinessApp.#resetBusiness,
       openCal: CypherBusinessApp.#openCal,
       createBusiness: CypherBusinessApp.#createBusiness,
       deleteBusiness: CypherBusinessApp.#deleteBusiness,
       uploadBanner: CypherBusinessApp.#uploadBanner,
       clearBanner: CypherBusinessApp.#clearBanner,
+      uploadLogo: CypherBusinessApp.#uploadLogo,
+      clearLogo: CypherBusinessApp.#clearLogo,
       manageManagers: CypherBusinessApp.#manageManagers,
       exportState: CypherBusinessApp.#exportState,
       importState: CypherBusinessApp.#importState,
@@ -359,6 +375,7 @@ export class CypherBusinessApp extends HandlebarsApplicationMixin(ApplicationV2)
       clearProductItem: CypherBusinessApp.#clearProductItem,
       rollCompetitor: CypherBusinessApp.#rollCompetitor,
       weekPreview: CypherBusinessApp.#weekPreview,
+      togglePlayersAccess: CypherBusinessApp.#togglePlayersAccess,
       trends: CypherBusinessApp.#trends,
       toggleSeries: CypherBusinessApp.#toggleSeries,
       openRulebook: CypherBusinessApp.#openRulebook
@@ -394,9 +411,33 @@ export class CypherBusinessApp extends HandlebarsApplicationMixin(ApplicationV2)
     return super.close(options);
   }
 
-  /** Reload state from settings and re-render (socket refresh path). */
-  refresh() {
+  /** Reload state from settings and re-render (socket refresh path).
+   *  v1.53 — a week-close broadcast carries {businessId,label,net,cash}; the
+   *  matching window queues the reveal ceremony on its main tab after the
+   *  re-render commits (double rAF, same trick as the first-paint charts). */
+  refresh(weekClosed = null) {
     this.render();
+    if (weekClosed?.businessId === this.businessId) {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (this.rendered && this.activeTab === 'main') this.#playWeekReveal(weekClosed);
+      }));
+    }
+  }
+
+  /** The week-close ceremony: a light sweep crosses the panel, the week's
+   *  label stamps in with its net (gold for profit, red for a loss), and the
+   *  ledger rows + attribute dials pop in a cascade. ~2.1 s, self-removing. */
+  /** Week-closed flash cascade (v1.53, trimmed in v1.54): the frame-level
+   *  stamp overlay was replaced by the Week Gazette dialog — this now only
+   *  pops the ledger rows and attribute dials on the main tab, behind the
+   *  newspaper. Call site already gates on rendered + matching business +
+   *  main tab and double-rAFs after refresh() commits the new DOM. */
+  #playWeekReveal(week) {
+    const el = this.element;
+    if (!el) return;
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.classList.add('cb-week-flash');
+    setTimeout(() => el.classList.remove('cb-week-flash'), 1200);
   }
 
   async _prepareContext() {
@@ -434,7 +475,11 @@ export class CypherBusinessApp extends HandlebarsApplicationMixin(ApplicationV2)
       spendLevels: SPEND_LEVELS,
       wageLevels: WAGE_LEVELS.map((m, i) => ({ i, mult: m })),
       theme: game.settings.get(MODULE_ID, THEME_SETTING),
-      themes: THEMES,
+      // v1.49: help tooltips on/off (client) — templates gate every
+      // question mark on this so one setting hides marks and tooltips
+      hints: game.settings.get(MODULE_ID, 'hints'),
+      // world-scoped GM switch (v1.46) — the nav eye button reflects this
+      playersAccess: game.settings.get(MODULE_ID, 'playersAccess'),
       calendaria: { active: calendariaActive(), dateLabel: currentDateLabel() },
       nextWeekLabel: currentDateLabel() ?? `Week ${(business?.week.index ?? 0) + 1}`,
       projection,
@@ -552,20 +597,23 @@ export class CypherBusinessApp extends HandlebarsApplicationMixin(ApplicationV2)
     };
   }
 
-  /** v1.39: one shared banner layer behind all tabs — same image the main
-   *  tab hero uses, kept faint so tables/cards stay readable. Removed when
-   *  the business has no banner. */
+  /** v1.48: the banner rides as a background LAYER on .cb-root (the window
+   *  content) itself. v1.39/v1.47 parked a sibling div behind .window-content,
+   *  but .cb-root's own --cb-bg-grad is fully opaque and buried it on every
+   *  tab — the main-tab hero was the only place the image ever showed. A
+   *  layered background sits above the theme gradient and below all tab
+   *  content, tracks resizes, and stays put while the root scrolls. The
+   *  wash var tints the image faint; both vars clear when bannerless. */
   #syncBanner(src) {
-    const root = this.element;
+    const root = this.element?.querySelector('.cb-root');
     if (!root) return;
-    let bg = root.querySelector(':scope > .cb-app-banner');
-    if (!src) { bg?.remove(); return; }
-    if (!bg) {
-      bg = document.createElement('div');
-      bg.className = 'cb-app-banner';
-      root.prepend(bg);
+    if (!src) {
+      root.style.removeProperty('--cb-banner');
+      root.style.removeProperty('--cb-banner-wash');
+      return;
     }
-    bg.style.backgroundImage = `url("${src}")`;
+    root.style.setProperty('--cb-banner', `url("${src}")`);
+    root.style.setProperty('--cb-banner-wash', 'color-mix(in srgb, var(--cb-bg) 78%, transparent)');
   }
 
   async _onRender(context, options) {
@@ -576,7 +624,7 @@ export class CypherBusinessApp extends HandlebarsApplicationMixin(ApplicationV2)
     // theme attribute drives every color in the CSS
     root.setAttribute('data-cb-theme', context.theme ?? DEFAULT_THEME);
 
-    // v1.39: hero banner from the main tab stretched faintly behind every tab
+    // v1.48: hero banner stretched faintly behind every tab (layered into .cb-root's background)
     this.#syncBanner(context.business?.banner);
 
     // ── tab switching ──
@@ -599,29 +647,25 @@ export class CypherBusinessApp extends HandlebarsApplicationMixin(ApplicationV2)
       this._cbChangeBound = true;
     }
 
-    // ── drag & drop actors onto leadership roles ──
-    root.querySelectorAll('.cb-role[data-role-id]').forEach((el) => {
+    // ── drag & drop targets light up while something is dragged over them ──
+    const wireDrop = (el, handler) => {
+      el.addEventListener('dragenter', () => { if (context.canEdit) el.classList.add('cb-drag-hot'); });
       el.addEventListener('dragover', (e) => { if (context.canEdit) e.preventDefault(); });
-      el.addEventListener('drop', (e) => this.#onDropRole(e, el.dataset.roleId));
-    });
+      el.addEventListener('dragleave', (e) => { if (!el.contains(e.relatedTarget)) el.classList.remove('cb-drag-hot'); });
+      el.addEventListener('drop', (e) => { el.classList.remove('cb-drag-hot'); handler(e); });
+    };
+
+    // ── drag & drop actors onto leadership roles ──
+    root.querySelectorAll('.cb-role[data-role-id]').forEach((el) => wireDrop(el, (e) => this.#onDropRole(e, el.dataset.roleId)));
 
     // ── drag & drop actors onto leading-worker slots ──
-    root.querySelectorAll('.cb-lw[data-lw-id]').forEach((el) => {
-      el.addEventListener('dragover', (e) => { if (context.canEdit) e.preventDefault(); });
-      el.addEventListener('drop', (e) => this.#onDropLeadWorker(e, el.dataset.lwId));
-    });
+    root.querySelectorAll('.cb-lw[data-lw-id]').forEach((el) => wireDrop(el, (e) => this.#onDropLeadWorker(e, el.dataset.lwId)));
 
     // ── drag & drop scenes onto facility cards (GM sets the header image) ──
-    root.querySelectorAll('.cb-fac-card[data-fac-id]').forEach((el) => {
-      el.addEventListener('dragover', (e) => { if (context.canEdit) e.preventDefault(); });
-      el.addEventListener('drop', (e) => this.#onDropScene(e, el.dataset.facId));
-    });
+    root.querySelectorAll('.cb-fac-card[data-fac-id]').forEach((el) => wireDrop(el, (e) => this.#onDropScene(e, el.dataset.facId)));
 
     // ── drag & drop items onto product cards (GM sets the header image) ──
-    root.querySelectorAll('.cb-prod-card[data-prod-id]').forEach((el) => {
-      el.addEventListener('dragover', (e) => { if (context.canEdit) e.preventDefault(); });
-      el.addEventListener('drop', (e) => this.#onDropItem(e, el.dataset.prodId));
-    });
+    root.querySelectorAll('.cb-prod-card[data-prod-id]').forEach((el) => wireDrop(el, (e) => this.#onDropItem(e, el.dataset.prodId)));
 
     // ── graphs (main tab) - deferred: first paint hasn't laid out yet ──
     if (this.activeTab === 'main' && context.business) {
@@ -704,11 +748,6 @@ export class CypherBusinessApp extends HandlebarsApplicationMixin(ApplicationV2)
     const val = el.type === 'checkbox' ? el.checked : el.value;
 
     // client-local UI prefs - no business needed
-    if (path === 'theme') {
-      await game.settings.set(MODULE_ID, THEME_SETTING, val);
-      this.render();
-      return;
-    }
     if (path === 'selectBusiness') {
       this.businessId = val || null;
       this.activeTab = 'main';
@@ -848,6 +887,18 @@ export class CypherBusinessApp extends HandlebarsApplicationMixin(ApplicationV2)
     if (game.user.isGM) runAllWeeksAsGm();
   }
 
+  /** v1.55 — restore the state stashed before the most recent week run. */
+  static #undoWeek(event, target) {
+    if (!this.businessId || !game.user.isGM) return;
+    undoWeekAsGm(this.businessId);
+  }
+
+  /** v1.57 — walk back an undo. */
+  static #redoWeek(event, target) {
+    if (!this.businessId || !game.user.isGM) return;
+    redoWeekAsGm(this.businessId);
+  }
+
   static #openCal(event, target) {
     openCalendaria();
   }
@@ -876,6 +927,16 @@ export class CypherBusinessApp extends HandlebarsApplicationMixin(ApplicationV2)
     new CbRulebook().render(true);
   }
 
+  /** GM nav eye-button: flips the world-scoped playersAccess switch. The
+   *  updateSetting hook rebuilds icons/controls and closes player windows;
+   *  here we just re-render so the button itself shows the new state. */
+  static async #togglePlayersAccess(_event, _target) {
+    if (!game.user.isGM) return;
+    const cur = game.settings.get(MODULE_ID, 'playersAccess');
+    await game.settings.set(MODULE_ID, 'playersAccess', !cur);
+    this.render();
+  }
+
   static async #createBusiness(event, target) {
     if (!game.user.isGM) return;
     const name = window.prompt(game.i18n.localize('CYBUS.App.NamePrompt'), game.i18n.localize('CYBUS.App.NewBusiness'));
@@ -886,6 +947,31 @@ export class CypherBusinessApp extends HandlebarsApplicationMixin(ApplicationV2)
     await saveAndBroadcast(state);
     this.businessId = b.id;
     this.render();
+  }
+
+  /** v1.59 — reset the business to its starting point. GM only, gated behind
+   * an explicit "are you sure" dialog whose DEFAULT button is cancel, so a
+   * stray Enter can never wipe the ledger. */
+  static async #resetBusiness(event, target) {
+    if (!game.user.isGM || !this.businessId) return;
+    const state = loadState();
+    const b = getBusiness(state, this.businessId);
+    if (!b) return;
+    const Dlg = globalThis.foundry?.applications?.api?.DialogV2 ?? globalThis.DialogV2;
+    if (!Dlg) {
+      ui.notifications.warn('Cypher Business: DialogV2 unavailable — cannot confirm reset.');
+      return;
+    }
+    const choice = await new Dlg({
+      window: { title: game.i18n.localize('CYBUS.Socket.ResetTitle'), icon: 'fas fa-clock-rotate-left' },
+      content: `<p style="margin:0 0 6px">${game.i18n.format('CYBUS.Socket.ResetText', { name: esc(b.name) })}</p>`,
+      buttons: [
+        { action: 'cancel', label: game.i18n.localize('CYBUS.Socket.ResetCancel'), default: true },
+        { action: 'reset', label: game.i18n.localize('CYBUS.Socket.ResetConfirm'), class: 'danger' },
+      ],
+    }).wait();
+    if (choice !== 'reset') return;
+    resetBusinessAsGm(this.businessId);
   }
 
   static async #deleteBusiness(event, target) {
@@ -933,6 +1019,42 @@ export class CypherBusinessApp extends HandlebarsApplicationMixin(ApplicationV2)
     const b = getBusiness(state, this.businessId);
     if (!b || !game.user.isGM) return;
     b.banner = null;
+    await saveAndBroadcast(state);
+    this.render();
+  }
+
+  /** Foundry file picker → store the chosen image as the business logo. */
+  static async #uploadLogo(event, target) {
+    if (!this.businessId) return;
+    const state = loadState();
+    const b = getBusiness(state, this.businessId);
+    if (!b || !game.user.isGM) return;
+    // Foundry 14 moved the picker off the global scope - dual-path for safety
+    const Picker = foundry.applications?.apps?.FilePicker ?? globalThis.FilePicker;
+    if (!Picker) {
+      ui.notifications.warn('Cypher Business: file picker unavailable in this Foundry version.');
+      return;
+    }
+    new Picker({
+      type: 'image',
+      current: b.logo || undefined,
+      callback: async (path) => {
+        const st = loadState();
+        const biz = getBusiness(st, this.businessId);
+        if (!biz || !game.user.isGM) return;
+        biz.logo = path;
+        await saveAndBroadcast(st);
+        this.render();
+      }
+    }).render(true);
+  }
+
+  static async #clearLogo(event, target) {
+    if (!this.businessId) return;
+    const state = loadState();
+    const b = getBusiness(state, this.businessId);
+    if (!b || !game.user.isGM) return;
+    b.logo = null;
     await saveAndBroadcast(state);
     this.render();
   }

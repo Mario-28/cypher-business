@@ -17,11 +17,15 @@
       {{/each}}
     </select>
     {{/if}}
-    <select class="cb-select" data-edit="theme" title="{{localize "CYBUS.Theme.Label"}}">
-      {{#each themes as |t|}}
-      <option value="{{t.id}}" {{#if (eq t.id ../theme)}}selected{{/if}}>{{t.name}}</option>
-      {{/each}}
-    </select>
     <button type="button" class="cb-btn-mini" data-action="openRulebook" title="{{localize "CYBUS.Rulebook.Title"}}"><i class="fas fa-book"></i></button>
+    {{#if isGM}}
+    <button type="button" class="cb-btn-mini cb-access-btn {{#unless playersAccess}}off{{/unless}}" data-action="togglePlayersAccess" title="{{#if playersAccess}}{{localize "CYBUS.Nav.PlayersAccessOn"}}{{else}}{{localize "CYBUS.Nav.PlayersAccessOff"}}{{/if}}"><i class="fas {{#if playersAccess}}fa-eye{{else}}fa-eye-slash{{/if}}"></i></button>
+    {{#if business.story.weekUndo}}
+    <button type="button" class="cb-btn-mini cb-undo-btn" data-action="undoWeek" title="{{localize "CYBUS.Main.UndoWeekTitle"}} {{business.story.weekUndo.label}}"><i class="fas fa-rotate-left"></i></button>
+    {{/if}}
+    {{#if business.story.weekRedo}}
+    <button type="button" class="cb-btn-mini cb-undo-btn" data-action="redoWeek" title="{{localize "CYBUS.Main.RedoWeekTitle"}} {{business.story.weekRedo.label}}"><i class="fas fa-rotate-right"></i></button>
+    {{/if}}
+    {{/if}}
   </div>
 </nav>

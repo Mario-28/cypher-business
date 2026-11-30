@@ -27,7 +27,7 @@
               {{#if r.actorUuid}}<span class="cb-role-eff" title="{{localize "CYBUS.Role.Effectiveness"}}"><i class="fas fa-gauge-high"></i> {{r.effPct}}%</span>{{/if}}
             </div>
           </div>
-          <button type="button" class="cb-info" title="{{localize "CYBUS.Role.InfoHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip"><b>{{r.domainLabel}}</b>{{r.domainDesc}}<em>{{localize "CYBUS.Role.Effectiveness"}}: {{r.effPct}}%</em></span></button>
+          {{#if ../hints}}<button type="button" class="cb-info" title="{{localize "CYBUS.Role.InfoHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip"><b>{{r.domainLabel}}</b>{{r.domainDesc}}<em>{{localize "CYBUS.Role.Effectiveness"}}: {{r.effPct}}%</em></span></button>{{/if}}
           {{#if ../canEdit}}<button type="button" class="cb-btn-mini cb-role-del" data-action="removeRole" data-role-id="{{r.id}}" title="{{localize "CYBUS.App.Delete"}}"><i class="fas fa-trash"></i></button>{{/if}}
           {{#if ../canEdit}}<button type="button" class="cb-note-btn{{#if r.note}} has-note{{/if}}" data-action="editNote" data-path="role.{{r.id}}.note" data-note-html="{{r.note}}" title="{{localize "CYBUS.Role.NotesHint"}}"><i class="fas fa-note-sticky"></i></button>{{/if}}
         </div>
@@ -41,7 +41,8 @@
         <div class="cb-stats">
           <div class="cb-stat">
             <div class="cb-stat-row">
-              <label title="{{localize "CYBUS.Role.ProductivityHint"}}">{{localize "CYBUS.Role.Productivity"}}</label>
+              <label>{{localize "CYBUS.Role.Productivity"}}</label>
+              {{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Role.ProductivityHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Role.ProductivityHint"}}</span></button>{{/if}}
               {{#if ../canEdit}}
               <div class="cb-stat-ctl">
                 <button type="button" class="cb-step" data-action="stepStat" data-path="role.{{r.id}}.productivity" data-dir="-1"><i class="fas fa-minus"></i></button>
@@ -54,7 +55,8 @@
           </div>
           <div class="cb-stat">
             <div class="cb-stat-row">
-              <label title="{{localize "CYBUS.Role.MoraleHint"}}">{{localize "CYBUS.Role.Morale"}}</label>
+              <label>{{localize "CYBUS.Role.Morale"}}</label>
+              {{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Role.MoraleHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Role.MoraleHint"}}</span></button>{{/if}}
               {{#if ../canEdit}}
               <div class="cb-stat-ctl">
                 <button type="button" class="cb-step" data-action="stepStat" data-path="role.{{r.id}}.morale" data-dir="-1"><i class="fas fa-minus"></i></button>
@@ -67,7 +69,8 @@
           </div>
           <div class="cb-stat">
             <div class="cb-stat-row">
-              <label title="{{localize "CYBUS.Role.LoyaltyHint"}}">{{localize "CYBUS.Role.Loyalty"}}</label>
+              <label>{{localize "CYBUS.Role.Loyalty"}}</label>
+              {{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Role.LoyaltyHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Role.LoyaltyHint"}}</span></button>{{/if}}
               {{#if ../canEdit}}
               <div class="cb-stat-ctl">
                 <button type="button" class="cb-step" data-action="stepStat" data-path="role.{{r.id}}.loyalty" data-dir="-1"><i class="fas fa-minus"></i></button>
@@ -86,8 +89,9 @@
         <div class="cb-role-actor empty"><i class="fas fa-user-plus"></i> {{localize "CYBUS.Role.Empty"}}</div>
         {{/if}}
 
-        <div class="cb-wage-row" title="{{localize "CYBUS.Role.WageHint"}}">
+        <div class="cb-wage-row">
           <span class="cb-wage-label"><i class="fas fa-coins"></i> {{localize "CYBUS.Role.Wage"}}</span>
+          {{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Role.WageHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Role.WageHint"}}</span></button>{{/if}}
           {{#if ../canEdit}}
           <div class="cb-stat-ctl">
             <button type="button" class="cb-step" data-action="stepStat" data-path="role.{{r.id}}.wage" data-dir="-10"><i class="fas fa-minus"></i></button>
@@ -135,7 +139,7 @@
               {{#if w.actorUuid}}<span class="cb-role-eff" title="{{localize "CYBUS.Role.Effectiveness"}}"><i class="fas fa-gauge-high"></i> {{w.effPct}}%</span>{{/if}}
             </div>
           </div>
-          <button type="button" class="cb-info" title="{{localize "CYBUS.Role.InfoHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip"><b>{{w.domainLabel}}</b>{{w.domainDesc}}<em>{{localize "CYBUS.Role.Effectiveness"}}: {{w.effPct}}%</em></span></button>
+          {{#if ../hints}}<button type="button" class="cb-info" title="{{localize "CYBUS.Role.InfoHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip"><b>{{w.domainLabel}}</b>{{w.domainDesc}}<em>{{localize "CYBUS.Role.Effectiveness"}}: {{w.effPct}}%</em></span></button>{{/if}}
           {{#if ../canEdit}}<button type="button" class="cb-btn-mini cb-lw-del" data-action="removeLeadWorker" data-lw-id="{{w.id}}" title="{{localize "CYBUS.App.Delete"}}"><i class="fas fa-trash"></i></button>{{/if}}
           {{#if ../canEdit}}<button type="button" class="cb-note-btn{{#if w.note}} has-note{{/if}}" data-action="editNote" data-path="lw.{{w.id}}.note" data-note-html="{{w.note}}" title="{{localize "CYBUS.Role.NotesHint"}}"><i class="fas fa-note-sticky"></i></button>{{/if}}
         </div>
@@ -149,7 +153,8 @@
         <div class="cb-stats">
           <div class="cb-stat">
             <div class="cb-stat-row">
-              <label title="{{localize "CYBUS.Role.ProductivityHint"}}">{{localize "CYBUS.Role.Productivity"}}</label>
+              <label>{{localize "CYBUS.Role.Productivity"}}</label>
+              {{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Role.ProductivityHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Role.ProductivityHint"}}</span></button>{{/if}}
               {{#if ../canEdit}}
               <div class="cb-stat-ctl">
                 <button type="button" class="cb-step" data-action="stepStat" data-path="lw.{{w.id}}.productivity" data-dir="-1"><i class="fas fa-minus"></i></button>
@@ -162,7 +167,8 @@
           </div>
           <div class="cb-stat">
             <div class="cb-stat-row">
-              <label title="{{localize "CYBUS.Role.MoraleHint"}}">{{localize "CYBUS.Role.Morale"}}</label>
+              <label>{{localize "CYBUS.Role.Morale"}}</label>
+              {{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Role.MoraleHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Role.MoraleHint"}}</span></button>{{/if}}
               {{#if ../canEdit}}
               <div class="cb-stat-ctl">
                 <button type="button" class="cb-step" data-action="stepStat" data-path="lw.{{w.id}}.morale" data-dir="-1"><i class="fas fa-minus"></i></button>
@@ -175,7 +181,8 @@
           </div>
           <div class="cb-stat">
             <div class="cb-stat-row">
-              <label title="{{localize "CYBUS.Role.LoyaltyHint"}}">{{localize "CYBUS.Role.Loyalty"}}</label>
+              <label>{{localize "CYBUS.Role.Loyalty"}}</label>
+              {{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Role.LoyaltyHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Role.LoyaltyHint"}}</span></button>{{/if}}
               {{#if ../canEdit}}
               <div class="cb-stat-ctl">
                 <button type="button" class="cb-step" data-action="stepStat" data-path="lw.{{w.id}}.loyalty" data-dir="-1"><i class="fas fa-minus"></i></button>
@@ -194,8 +201,9 @@
         <div class="cb-role-actor empty"><i class="fas fa-user-plus"></i> {{localize "CYBUS.LW.Empty"}}</div>
         {{/if}}
 
-        <div class="cb-wage-row" title="{{localize "CYBUS.Role.WageHint"}}">
+        <div class="cb-wage-row">
           <span class="cb-wage-label"><i class="fas fa-coins"></i> {{localize "CYBUS.Role.Wage"}}</span>
+          {{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Role.WageHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Role.WageHint"}}</span></button>{{/if}}
           {{#if ../canEdit}}
           <div class="cb-stat-ctl">
             <button type="button" class="cb-step" data-action="stepStat" data-path="lw.{{w.id}}.wage" data-dir="-10"><i class="fas fa-minus"></i></button>

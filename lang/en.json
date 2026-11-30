@@ -7,6 +7,7 @@
       "Description": "What does this business do?",
       "CreateBusiness": "Create business",
       "NoBusiness": "No business exists yet. The GM can create the first one.",
+      "PlayersBlocked": "The GM has hidden Cypher Business from players.",
       "NamePrompt": "Name the new business:",
       "NewBusiness": "New Business",
       "DeleteConfirm": "Delete \"{name}\" and all its history? This cannot be undone.",
@@ -58,6 +59,13 @@
       "Next": "Next run",
       "Cash": "Treasury",
       "RunWeek": "Run Week",
+      "WeekClosed": "closed",
+      "ClosingWeek": "Closing the week…",
+      "UndoWeek": "Undo",
+      "UndoWeekTitle": "Restore the state before",
+      "RedoWeekTitle": "Walk back the undo — restore the state after",
+      "Reset": "Reset",
+      "ResetHint": "Restore this business to its starting point (GM) — asks first",
       "RunAll": "All",
       "RunAllHint": "Run a week for every business (GM)",
       "Attributes": "Attribute Overview",
@@ -68,6 +76,9 @@
       "AddBanner": "Add banner",
       "ChangeBanner": "Change banner",
       "RemoveBanner": "Remove banner",
+      "AddLogo": "Add logo",
+      "ChangeLogo": "Change logo",
+      "RemoveLogo": "Remove logo",
       "WeekPreview": "Week preview",
       "PreviewHint": "Projected ledger for the coming week",
       "Trends": "Trends",
@@ -135,7 +146,7 @@
       "Domains": {
         "leadership": {
           "Label": "Leadership",
-          "Desc": "The face of the business. Filled leaders push the Leadership attribute toward its target and add weight against rival moves. Their productivity feeds the weekly income multiplier."
+          "Desc": "The face of the business. Filled leaders push the Leadership attribute toward its target, add weight against rival moves, and each point of leadership-domain power steers the whole house (+2% weekly income, capped +10%)."
         },
         "operations": {
           "Label": "Operations",
@@ -188,7 +199,7 @@
       "Productivity": "Productivity",
       "ProductivityHint": "0–10; skill of the work",
       "Effectiveness": "Eff.",
-      "EffectivenessHint": "derived from morale + productivity; drives production capacity",
+      "EffectivenessHint": "derived from morale + productivity; prices the weekly output quality premium",
       "Gender": "Gen.",
       "GenderF": "Female",
       "GenderM": "Male",
@@ -387,10 +398,23 @@
       "WeekRequestText": "{user} wants to run a week for \"{business}\".",
       "RunIt": "Run the week",
       "ClaimedBy": "{gm} is running the week.",
-      "AlreadyRan": "Another GM already ran this week."
+      "AlreadyRan": "Another GM already ran this week.",
+      "Undid": "Week undone — restored the ledger as it stood before {label}.",
+      "NothingToUndo": "Nothing to undo for this business.",
+      "Redid": "Week redone — restored the ledger as it stood after {label}.",
+      "NothingToRedo": "Nothing to redo for this business.",
+      "ResetTitle": "Reset the business?",
+      "ResetText": "This returns \"{name}\" to day one: week 1, a fresh treasury, default attributes, an empty ledger — no workers, events or rivals. Name, description, images and managers are kept, but the week undo slot is cleared too. This cannot be undone.",
+      "ResetConfirm": "Reset it",
+      "ResetCancel": "Keep it",
+      "ResetDone": "{name} was reset — the house starts over from day one."
     },
     "Theme": {
       "Label": "Theme"
+    },
+    "Nav": {
+      "PlayersAccessOn": "Player access: ON — players can see the icon and open the business window (click to lock them out)",
+      "PlayersAccessOff": "Player access: OFF — players are locked out of Cypher Business (click to let them in)"
     },
     "Settings": {
       "Theme": {
@@ -400,7 +424,54 @@
       "CanvasIcon": {
         "Name": "Floating canvas button",
         "Hint": "Show the draggable Cypher Business medallion on the game canvas."
+      },
+      "PlayersAccess": {
+        "Name": "Player access",
+        "Hint": "When off, players cannot see the Cypher Business icon or open the business window. GMs are never affected."
+      },
+      "Hints": {
+        "Name": "Help tooltips",
+        "Hint": "Show the question marks next to attributes, options and scores. Hover a mark for an explanation. Uncheck for a clean, marks-free ledger."
       }
+    },
+    "Tips": {
+      "Attr": {
+        "profit": "The house's track record — last week's visible result. 5+ adds pull to your marketing, 7+ draws rival attention, and at 8+ the underworld starts noticing. Standing at 1–2 shakes backer confidence and morale.",
+        "marketing": "How loudly the house sells. Multiplies every product line's demand and weighs into the weekly market contest against rivals. A line at demand 9+ becomes the talk of the district (+1); a fully stalled floor fades the name (−1).",
+        "personnel": "The weight of your crew. Follows the roster's average productivity, feeds the rival defense, and — through operations roles — stretches the same payroll across more line demand. Crew effectiveness (morale ∧ productivity) also prices the weekly output.",
+        "leadership": "The command bench. Filled roles drag this toward their strength, weigh against rival moves, and each point of leadership-domain power steers the whole house (+2% income, cap +10%).",
+        "morale": "The mood of the house. Wage level, facility condition, leadership morale and events drift it up or down — a beautiful workplace lifts it, a leaking dump drags it. Below 2 the crew sours; at 0–1 they start walking.",
+        "danger": "Street heat around the business. Upkeep and security calm it; crises and ignored problems feed it. High danger creeps into weekly rolls — and only a hot house attracts full-blown crises."
+      },
+      "Cash": "Liquid shins in the treasury. Wages, upkeep and renovations draw from it every week; sales refill it. Below zero the house is bleeding.",
+      "Spend": "The weekly dials — shins pushed into marketing, upkeep and wages before the next run. Each dial is 0–5; the wage level scales every payroll.",
+      "Preview": "A projection of next week's ledger — expected income, expenses and net, recomputed live as you move sliders. The actual week still rolls dice.",
+      "History": "Net result of every week so far — the house's heartbeat over time. Bars above zero are good weeks; deep red means trouble.",
+      "WorkerWage": "Weekly wage in shins, before the wage-level multiplier. Charged from the treasury every Run Week.",
+      "Events": {
+        "Deadline": "How long before this event resolves itself — badly. At zero weeks it closes without anyone lifting a finger."
+      },
+      "Comp": {
+        "Strength": "How big and entrenched the rival is. Weighs their roll in the weekly market contest.",
+        "Aggression": "How hard they push. Aggression + d6 tests against your Marketing + Leadership + Personnel defense + d6 every week."
+      }
+    },
+    "Gazette": {
+      "Title": "Gazette · Official Bulletin",
+      "Price": "Price: one shin",
+      "HeadlineUp": "A Week in the Black",
+      "HeadlineDown": "A Week in the Red",
+      "Ledger": "The Ledger",
+      "Net": "Net",
+      "Treasury": "Treasury",
+      "NoLedger": "No money moved this week.",
+      "NoEvent": "A quiet week — no fresh business landed on the desk.",
+      "DueIn": "{weeks}w to resolve",
+      "Trend": "Recent Weeks in Review",
+      "TrendNet": "net",
+      "TrendCash": "cash",
+      "Close": "Fold & File",
+      "Footer": "Printed weekly · House Bureau of Accounts"
     }
   }
 }

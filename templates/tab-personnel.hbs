@@ -17,10 +17,10 @@
           <th>{{localize "CYBUS.Worker.Name"}}</th>
           <th class="cb-gender-col" title="{{localize "CYBUS.Worker.Gender"}}">{{localize "CYBUS.Worker.Gender"}}</th>
           <th>{{localize "CYBUS.Worker.Age"}}</th>
-          <th title="{{localize "CYBUS.Worker.MoraleHint"}}">{{localize "CYBUS.Worker.Morale"}}</th>
-          <th title="{{localize "CYBUS.Worker.ProductivityHint"}}">{{localize "CYBUS.Worker.Productivity"}}</th>
-          <th title="{{localize "CYBUS.Worker.EffectivenessHint"}}">{{localize "CYBUS.Worker.Effectiveness"}}</th>
-          <th>{{localize "CYBUS.Worker.Wage"}}</th>
+          <th>{{localize "CYBUS.Worker.Morale"}}{{#if hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Worker.MoraleHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Worker.MoraleHint"}}</span></button>{{/if}}</th>
+          <th>{{localize "CYBUS.Worker.Productivity"}}{{#if hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Worker.ProductivityHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Worker.ProductivityHint"}}</span></button>{{/if}}</th>
+          <th>{{localize "CYBUS.Worker.Effectiveness"}}{{#if hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Worker.EffectivenessHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Worker.EffectivenessHint"}}</span></button>{{/if}}</th>
+          <th>{{localize "CYBUS.Worker.Wage"}}{{#if hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Tips.WorkerWage"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Tips.WorkerWage"}}</span></button>{{/if}}</th>
           <th>{{localize "CYBUS.Worker.Note"}}</th>
           {{#if canEdit}}<th></th>{{/if}}
         </tr>

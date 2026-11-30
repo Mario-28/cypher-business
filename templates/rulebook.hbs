@@ -50,13 +50,13 @@
       <tr><td>1</td><td>Expired events</td><td>Story events past their deadline fail automatically — their failure stakes apply and the ledger gets a line. Ignoring a problem is also a decision.</td></tr>
       <tr><td>2</td><td>Spending</td><td>Payroll wages (base × wage band × finance discount), leadership wages, marketing (25/level), upkeep &amp; security (20/level). Marketing level 4+ also nudges the Marketing attribute +2 (levels 1–3 give +1).</td></tr>
       <tr><td>3</td><td>Facilities</td><td>Each facility gains upkeep × 4 condition and loses a little to weekly wear. Crumbling shops demoralize the crew (see below).</td></tr>
-      <tr><td>3b</td><td>Facility mood</td><td>Housed crews drift ±1 per week toward (average condition ÷ 10). Overcrowded (crew &gt; total capacity)? Everyone loses an extra 1.</td></tr>
+      <tr><td>3b</td><td>Facility mood</td><td>Housed crews drift ±1 per week toward (average condition ÷ 10). Overcrowded (crew &gt; total capacity)? Everyone loses an extra 1. The house itself feels it too: average condition ≥80 lifts <strong>business morale +1</strong>; ≤20 drags it −1.</td></tr>
       <tr><td>4</td><td>Wage morale</td><td>The pay band speaks: starvation (×0.6) and lean (×0.8) drain crew morale weekly and carry quit risk (30% / 12%) — the unhappiest worker walks first. Generous (×1.2) and lavish (×1.5) raise morale; lavish lifts the house's mood too.</td></tr>
       <tr><td>5</td><td>Attribute drift</td><td>Leadership chases (2 + 2 × filled leadership roles). Personnel chases the crew's average productivity.</td></tr>
       <tr><td>5b</td><td>People week</td><td>Every filled role and leading worker: morale chases the business (±2 dead zone); morale ≤3 erodes productivity, ≥8 grows it; loyalty drops when their morale drops; loyalty 0 = <strong>walkout</strong> (post vacates, house mood −1). Strength is always derived: round((P+M+L) ÷ 6).</td></tr>
       <tr><td>6</td><td>Rivals</td><td>Each competitor attacks (aggression + die, softened by Security) vs. your defense (marketing + leadership + die). A beating can undercut a product's demand or steal your buzz; a rout (+5) raises Danger. Pressure builds toward a rival-move event.</td></tr>
-      <tr><td>7</td><td>Income</td><td>Every active product line sells (full formula in <button type="button" class="cb-man-anchor" data-action="jumpTo" data-jump="#cbm-money">Money</button>). Short-staffing throttles all lines proportionally. Demand drifts back toward its baseline. Morale ≥8 pays a +40 productivity bonus (and Profit +1); morale ≤2 costs 30 in slack (Profit −1).</td></tr>
-      <tr><td>8</td><td>Fresh event</td><td>Exactly one new story event lands in the pending pile, difficulty scaled to the size of the operation.</td></tr>
+      <tr><td>7</td><td>Income</td><td>Every active product line sells (full formula in <button type="button" class="cb-man-anchor" data-action="jumpTo" data-jump="#cbm-money">Money</button>). Short-staffing throttles all lines proportionally. Demand drifts back toward its baseline, then the lines speak for the house: a line at <strong>demand 9+ builds Marketing +1</strong> (district buzz); a fully stalled floor with a crew on payroll fades it −1. Morale ≥8 pays a +40 productivity bonus (and Profit +1); morale ≤2 costs 30 in slack (Profit −1). Output quality prices from crew <strong>effectiveness</strong> (morale ∧ productivity) — a miserable crew works slower at the same skill.</td></tr>
+      <tr><td>8</td><td>Fresh event</td><td>Exactly one new story event lands in the pending pile, difficulty scaled to the size of the operation — and <strong>crises respect the street</strong>: the table reads your Danger dial, so quiet shops keep their mundane problems and full-blown crises only find a hot house.</td></tr>
       <tr><td>9</td><td>Danger &amp; debt</td><td>Danger wanders (soothed by Security). A negative treasury means collectors circling: Danger +1, Morale −1. Net &gt; +150 moves Profit +1; &lt; −150 moves it −1.</td></tr>
       <tr><td>10</td><td>Ledger</td><td>The week's report is archived (104 weeks kept) and the chat card posts for everyone.</td></tr>
     </table>
@@ -65,9 +65,9 @@
     <table class="cb-man-table">
       <tr><th>Attribute</th><th>Drives</th><th>Moved by</th></tr>
       <tr><td><strong>Profit</strong></td><td>Prestige; big weekly nets move it</td><td>Net &gt; +150 / &lt; −150; morale extremes</td></tr>
-      <tr><td><strong>Marketing</strong></td><td>Customer pull on every product line</td><td>Marketing spend; rivals stealing or losing ground</td></tr>
-      <tr><td><strong>Personnel</strong></td><td>Tracks your crew's average productivity</td><td>Drift toward the crew average; walkouts</td></tr>
-      <tr><td><strong>Leadership</strong></td><td>Tracks how many posts are filled</td><td>Drift toward 2 + 2 × filled roles</td></tr>
+      <tr><td><strong>Marketing</strong></td><td>Customer pull on every product line</td><td>Marketing spend; rivals stealing or losing ground; hot lines (demand 9+) buzzing, stalled floors fading</td></tr>
+      <tr><td><strong>Personnel</strong></td><td>Tracks your crew's average productivity</td><td>Drift toward the crew average; walkouts; crew effectiveness also prices output quality</td></tr>
+      <tr><td><strong>Leadership</strong></td><td>Tracks how many posts are filled</td><td>Drift toward 2 + 2 × filled roles; leadership-domain power also steers income (+2%/point)</td></tr>
       <tr><td><strong>Morale</strong></td><td>Wage bands, moods, bonuses at 8 / penalties at 2</td><td>Pay, facilities, roster mood, debt, passive drift toward 5</td></tr>
       <tr><td><strong>Danger</strong></td><td>Suppresses sales (each point ≈ −3%)</td><td>Rival routs, debt, weekly wander; Security soothes</td></tr>
     </table>
@@ -178,7 +178,6 @@
       <li><strong>Anyone may open the window</strong> and look. Only the GM edits.</li>
       <li><strong>Managers</strong> (GM sets per business, via the managers button in the header) may <em>request</em> a week: their Run Week click emits a request; the GM gets a confirm dialog; on approve the week runs with their name on the card. Two GMs clicking at once is race-protected.</li>
       <li><strong>Calendaria</strong> (optional module) supplies in-world week labels and the date advances 7 days per run; without it, weeks are simply numbered.</li>
-      <li><strong>Themes</strong> are per-user — six skins, no table argument required.</li>
       <li><strong>State</strong> lives in one world setting, migrated forward on load. Export before surgery; import to restore. The packager ships no dev files.</li>
     </ul>
     <div class="cb-man-callout warn"><strong>The golden rule of ledger-keeping:</strong> never run a week to "test
@@ -213,7 +212,7 @@
       <li><strong>Week Preview / Trends</strong> — pop-out reports on the coming ledger and the last seasons of history; toggle the series you care about.</li>
       <li><strong>Visit</strong> on a facility — jump straight to its scene.</li>
       <li><strong>Rival dossiers</strong> — expand/collapse key figures and house intel. Reading is free.</li>
-      <li><strong>The business dropdown</strong> (if your world runs several houses) and the <strong>theme dropdown</strong> — your theme choice is yours alone; nobody else's screen changes.</li>
+      <li><strong>The business dropdown</strong> (if your world runs several houses) swaps which house you're reading.</li>
       <li><strong>The brass medallion</strong> floating on the canvas opens the same window; its badge counts unresolved events. It is not decoration. It is a to-do list.</li>
     </ul>
 

@@ -12,15 +12,15 @@
             <i class="{{e.icon}} cb-event-icon" aria-hidden="true"></i>
             <strong class="cb-event-title">{{e.title}}</strong>
             <span class="cb-event-badges">
-              <span class="cb-diff-badge" title="{{localize "CYBUS.Events.SeverityHint"}}">{{localize "CYBUS.Events.Difficulty"}} {{e.difficulty}}</span>
+              <span class="cb-diff-badge">{{localize "CYBUS.Events.Difficulty"}} {{e.difficulty}}</span>{{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Events.SeverityHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Events.SeverityHint"}}</span></button>{{/if}}
             </span>
             {{#if e.isGM}}<button type="button" class="cb-icon-btn cb-event-del" data-action="deleteEvent" data-event-id="{{e.id}}" title="{{localize "CYBUS.Events.Delete"}}"><i class="fas fa-trash" aria-hidden="true"></i></button>{{/if}}
           </div>
           <div class="cb-event-sub">
-            <span class="cb-cat-badge" title="{{localize (concat "CYBUS.Events.CatInfo." e.cat)}}">{{localize (concat "CYBUS.Events.Cat." e.cat)}}</span>
+            <span class="cb-cat-badge">{{localize (concat "CYBUS.Events.Cat." e.cat)}}</span>{{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize (concat "CYBUS.Events.CatInfo." e.cat)}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize (concat "CYBUS.Events.CatInfo." e.cat)}}</span></button>{{/if}}
             <span class="cb-event-meta">
               <span><i class="fas fa-calendar-day" aria-hidden="true"></i> {{e.dateLabel}}</span>
-              <span class="cb-deadline {{#if (lt e.dueIn 1)}}urgent{{/if}}"><i class="fas fa-hourglass-half" aria-hidden="true"></i> {{#if e.dueDateLabel}}{{localize "CYBUS.Events.ResolveBy"}}: {{e.dueDateLabel}}{{else}}{{localize "CYBUS.Events.DueIn"}}: {{e.dueIn}}w{{/if}}</span>
+              <span class="cb-deadline {{#if (lt e.dueIn 1)}}urgent{{/if}}"><i class="fas fa-hourglass-half" aria-hidden="true"></i> {{#if e.dueDateLabel}}{{localize "CYBUS.Events.ResolveBy"}}: {{e.dueDateLabel}}{{else}}{{localize "CYBUS.Events.DueIn"}}: {{e.dueIn}}w{{/if}}</span>{{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Tips.Events.Deadline"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Tips.Events.Deadline"}}</span></button>{{/if}}
             </span>
           </div>
           <p class="cb-event-text">{{e.text}}</p>
@@ -31,7 +31,7 @@
               <div class="cb-solution-head">
                 <strong class="cb-solution-label">{{s.label}}</strong>
                 <span class="cb-solution-pool">{{s.poolLabel}} · {{s.skillLabel}}{{#if s.asset}} +{{s.asset}}{{/if}}</span>
-                <span class="cb-solution-dc" title="{{localize "CYBUS.Events.DcHint"}}">DC {{e.dc}}</span>
+                <span class="cb-solution-dc">DC {{e.dc}}</span>{{#if ../../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Events.DcHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Events.DcHint"}}</span></button>{{/if}}
                 <span class="cb-solution-pips" title="{{localize "CYBUS.Events.Steps"}}">
                   {{#each s.pips as |p|}}<i class="{{#if p.done}}fas{{else}}far{{/if}} fa-circle"></i>{{/each}}
                 </span>

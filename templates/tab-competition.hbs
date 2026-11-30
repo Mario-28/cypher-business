@@ -43,6 +43,7 @@
       <div class="cb-comp-stats">
         <div class="cb-comp-stat">
           <label>{{localize "CYBUS.Comp.Strength"}}</label>
+          {{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Tips.Comp.Strength"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Tips.Comp.Strength"}}</span></button>{{/if}}
           <div class="cb-comp-stat-row">
             <input type="range" min="0" max="10" value="{{c.strength}}" data-edit="comp.{{c.id}}.strength" {{#unless ../canEdit}}disabled{{/unless}}>
             <span class="cb-comp-stat-val">{{c.strength}}</span>
@@ -50,15 +51,17 @@
         </div>
         <div class="cb-comp-stat">
           <label>{{localize "CYBUS.Comp.Aggression"}}</label>
+          {{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Tips.Comp.Aggression"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Tips.Comp.Aggression"}}</span></button>{{/if}}
           <div class="cb-comp-stat-row">
             <input type="range" min="0" max="10" value="{{c.aggression}}" data-edit="comp.{{c.id}}.aggression" {{#unless ../canEdit}}disabled{{/unless}}>
             <span class="cb-comp-stat-val">{{c.aggression}}</span>
           </div>
         </div>
         <div class="cb-comp-stat">
-          <label>{{localize "CYBUS.Comp.Pressure"}} <i class="fas fa-circle-info cb-comp-press-info"></i></label>
+          <label>{{localize "CYBUS.Comp.Pressure"}}</label>
+          {{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Comp.PressureHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Comp.PressureHint"}}</span></button>{{/if}}
           <div class="cb-comp-stat-row">
-            <div class="cb-comp-press-track" title="{{localize "CYBUS.Comp.PressureHint"}}">
+            <div class="cb-comp-press-track">
               <div class="cb-comp-press-fill {{c.pressClass}}" style="width: {{c.pressPct}}%"></div>
             </div>
             <span class="cb-comp-stat-val">{{c.pressure}}</span>

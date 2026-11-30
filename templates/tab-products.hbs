@@ -3,7 +3,7 @@
   <div class="cb-section-head">
     <p class="cb-hint"><i class="fas fa-box-open"></i> {{localize "CYBUS.Prod.Hint"}}</p>
     {{#if products.length}}
-    <span class="cb-cap-chip" title="{{localize "CYBUS.Prod.StaffHint"}}"><i class="fas fa-users"></i> {{projection.crew}} / {{projection.crewNeeded}} {{localize "CYBUS.Prod.StaffWk"}}</span>
+    <span class="cb-cap-chip"><i class="fas fa-users"></i> {{projection.crew}} / {{projection.crewNeeded}} {{localize "CYBUS.Prod.StaffWk"}}{{#if hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Prod.StaffHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Prod.StaffHint"}}</span></button>{{/if}}</span>
     {{/if}}
     {{#if canEdit}}<button type="button" class="cb-btn-ghost" data-action="addProduct"><i class="fas fa-plus"></i> {{localize "CYBUS.Prod.Add"}}</button>{{/if}}
   </div>
@@ -53,7 +53,7 @@
         {{/if}}
         <div class="cb-prod-slider">
           <div class="cb-prod-slider-head">
-            <span class="cb-prod-stat-label"><i class="fas fa-gem"></i> {{localize "CYBUS.Prod.Value"}}</span>
+            <span class="cb-prod-stat-label"><i class="fas fa-gem"></i> {{localize "CYBUS.Prod.Value"}}{{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Prod.ValueHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Prod.ValueHint"}}</span></button>{{/if}}</span>
             <span class="cb-prod-slider-val">{{p.value}}<em>/100</em></span>
           </div>
           <input type="range" class="cb-prod-range" min="0" max="100" value="{{p.value}}" data-edit="prod.{{p.id}}.value" {{#unless ../canEdit}}disabled{{/unless}}>
@@ -61,7 +61,7 @@
         </div>
         <div class="cb-prod-slider">
           <div class="cb-prod-slider-head">
-            <span class="cb-prod-stat-label"><i class="fas fa-user-gear"></i> {{localize "CYBUS.Prod.Workers"}}</span>
+            <span class="cb-prod-stat-label"><i class="fas fa-user-gear"></i> {{localize "CYBUS.Prod.Workers"}}{{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Prod.WorkersHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Prod.WorkersHint"}}</span></button>{{/if}}</span>
             <span class="cb-prod-slider-val">{{p.workersDemand}}</span>
           </div>
           <input type="range" class="cb-prod-range" min="0" max="10" value="{{p.workersDemand}}" data-edit="prod.{{p.id}}.workersDemand" {{#unless ../canEdit}}disabled{{/unless}}>
@@ -69,7 +69,7 @@
         </div>
         <div class="cb-prod-slider">
           <div class="cb-prod-slider-head">
-            <span class="cb-prod-stat-label"><i class="fas fa-fire"></i> {{localize "CYBUS.Prod.Demand"}}</span>
+            <span class="cb-prod-stat-label"><i class="fas fa-fire"></i> {{localize "CYBUS.Prod.Demand"}}{{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Prod.DemandHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Prod.DemandHint"}}</span></button>{{/if}}</span>
             <span class="cb-prod-slider-val">{{p.demand}}<em>/10</em></span>
           </div>
           <input type="range" class="cb-prod-range" min="0" max="10" value="{{p.demand}}" data-edit="prod.{{p.id}}.demand" {{#unless ../canEdit}}disabled{{/unless}}>
@@ -77,7 +77,7 @@
         </div>
         <div class="cb-prod-slider">
           <div class="cb-prod-slider-head">
-            <span class="cb-prod-stat-label"><i class="fas fa-anchor"></i> {{localize "CYBUS.Prod.BaseDemand"}}</span>
+            <span class="cb-prod-stat-label"><i class="fas fa-anchor"></i> {{localize "CYBUS.Prod.BaseDemand"}}{{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Prod.BaseDemandHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Prod.BaseDemandHint"}}</span></button>{{/if}}</span>
             <span class="cb-prod-slider-val">{{p.baseDemand}}<em>/10</em></span>
           </div>
           <input type="range" class="cb-prod-range" min="0" max="10" value="{{p.baseDemand}}" data-edit="prod.{{p.id}}.baseDemand" {{#unless ../canEdit}}disabled{{/unless}}>

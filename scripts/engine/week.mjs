@@ -12,6 +12,7 @@ import {
 } from '../constants.mjs';
 import { rollWeeklyEvent, tickStoryEvents } from './story-events.mjs';
 import { rivalBand, rivalWeekOutcome } from './rivals.mjs';
+import { workerEffectiveness } from './people.mjs';
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -37,8 +38,11 @@ function crewNeeded(b) {
   return activeProducts(b).reduce((s, p) => s + (p.workersDemand ?? 2), 0);
 }
 
-function avgProductivity(b) {
-  return b.staff.workers.length ? avg(b.staff.workers.map((w) => w.productivity ?? 5)) : 5;
+/** v1.50 — quality premium reads EFFECTIVENESS (morale∧productivity), not raw
+ * productivity: a miserable craftsman works slower, and the engine finally
+ * honors the derived stat the roster displays. */
+function avgEffectiveness(b) {
+  return b.staff.workers.length ? avg(b.staff.workers.map(workerEffectiveness)) : 5;
 }
 
 function filledRoles(b) {
@@ -74,12 +78,16 @@ export function domainPower(b) {
   return p;
 }
 
-/** Income multiplier from leadership productivity + filled leading-worker slots (0.5–1% each by strength). */
+/** Income multiplier from leadership: role productivity + leading-worker
+ * slots + (v1.50) the leadership DOMAIN itself — a boss whose mandate is
+ * leading steers the whole house. +2% per point of leadership domain power,
+ * capped +10% at power 5. */
 export function leadershipIncomeMult(b) {
   const prod = (b.leadership?.roles ?? []).reduce((s, r) => s + (r.actorUuid ? (r.productivity ?? 5) - 5 : 0), 0);
   const lw = (b.leadWorkers ?? []).filter((w) => w.actorUuid)
     .reduce((s, w) => s + 0.005 + clampInt(w.strength ?? 5, 0, 5) * 0.001, 0);
-  return clamp(1 + prod * 0.005 + lw, 0.75, 1.3);
+  const mandate = Math.min(0.10, domainPower(b).leadership * 0.02);
+  return clamp(1 + prod * 0.005 + lw + mandate, 0.75, 1.3);
 }
 
 /** Cost multiplier from finance-domain roles (up to −20%). */
@@ -173,6 +181,9 @@ export function resolveWeek(business, rng = Math.random, label = null, dateLabel
       else if (w.morale > moodTarget) w.morale = clampInt(w.morale - 1, 1, 10);
       if (crowded) w.morale = clampInt(w.morale - 1, 1, 10);
     }
+    // v1.50 — the house itself has feelings: a proud crew boasts, a dump demoralizes.
+    if (avgCond >= 80) { attr('morale', 1); notes.push('The crew takes pride in the place — it shows in their step.'); }
+    else if (avgCond <= 20) { attr('morale', -1); notes.push('The roof leaks on the merchandise — nobody is proud of this dump.'); }
     if (crowded) notes.push(`Overcrowded quarters — the crew of ${b.staff.workers.length} sleeps in shifts built for ${totalCap}. Morale suffers.`);
   }
 
@@ -309,7 +320,7 @@ export function resolveWeek(business, rng = Math.random, label = null, dateLabel
   const opsStretch = 1 + Math.min(0.25, power.operations * 0.05);
   const staffRatio = heads > 0 ? clamp((crew * opsStretch) / heads, 0, 1) : 1;
   const fac = facilityEfficiency(b);
-  const qualMult = 1 + (avgProductivity(b) - 5) / 20;
+  const qualMult = 1 + (avgEffectiveness(b) - 5) / 20;
   // v1.40 — profit is load-bearing: a thriving business sells on reputation.
   // Asymmetric on purpose — success compounds slowly at the top, but a
   // struggling business gets no penalty here (the death spiral lives in §9).
@@ -336,6 +347,17 @@ export function resolveWeek(business, rng = Math.random, label = null, dateLabel
   // demand drifts toward baseline (active lines only — a paused line keeps
   // its market pull frozen while it's off the floor)
   for (const p of activeProducts(b)) p.demand = clampInt(p.demand + (p.demand < (p.baseDemand ?? 5) ? 1 : p.demand > (p.baseDemand ?? 5) ? -1 : 0), 0, 10);
+  // v1.50 — product lines speak for the house: a hot line is marketing money
+  // can't buy; a fully stalled floor fades the house's name (needs a crew to
+  // notice the dust — an empty shop is just closed).
+  const hottest = activeProducts(b).reduce((m, p) => Math.max(m, p.demand), 0);
+  if (hottest >= 9) {
+    attr('marketing', 1);
+    notes.push('A line is the talk of the district — buzz builds on its own.');
+  } else if (!activeProducts(b).length && b.products.length && b.staff.workers.length) {
+    attr('marketing', -1);
+    notes.push('The lines are dark and the shelves gather dust — the house’s name fades.');
+  }
 
   // morale feeds profit margin
   if (b.attributes.morale >= 8) { cash(40, 'Productivity bonus', 'income'); attr('profit', 1); }
@@ -437,7 +459,7 @@ export function projectWeek(business) {
   // opsStretch mirrors resolveWeek §7 — see there for the rationale
   const opsStretch = 1 + Math.min(0.25, power.operations * 0.05);
   const staffRatio = heads > 0 ? clamp((crew * opsStretch) / heads, 0, 1) : 1;
-  const qualMult = 1 + (avgProductivity(b) - 5) / 20;
+  const qualMult = 1 + (avgEffectiveness(b) - 5) / 20;
   const mkt = 0.6 + b.attributes.marketing / 12 + Math.min(0.15, power.marketing * 0.05)
     + Math.max(0, (b.attributes.profit - 5) * 0.02);
   const dangerMult = 1 - b.attributes.danger * 0.03;

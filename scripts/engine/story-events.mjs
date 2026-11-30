@@ -1279,7 +1279,7 @@ export const EVENT_DEFS = [
         fail: { attrs: { marketing: -1 }, note: 'The rival fulfills beautifully and inherits the noble\'s future business.' } }] },
 
   // ═══ CRISIS — MAJOR CRISIS ═══
-  { id: 'cr_takeover', cat: 'crisis', w: 2, deadline: 2, title: 'Hostile Takeover',
+  { id: 'cr_takeover', cat: 'crisis', minDanger: 5, w: 2, deadline: 2, title: 'Hostile Takeover',
     text: 'A consortium buys debts, buys allies, and buys time. The house wakes to find the walls owned by strangers.',
     solutions: [
       { label: 'White knight', desc: 'Find a friendlier buyer before the predator closes.', pool: 'intellect', skill: 'trained', asset: 1, steps: 1,
@@ -1291,7 +1291,7 @@ export const EVENT_DEFS = [
       { label: 'Sell on your terms', desc: 'If the house falls, fall forward.', pool: 'intellect', skill: 'none', asset: 0, steps: 1,
         success: { cash: 350, note: 'A negotiated sale at a fair price. The name survives inside a larger beast; the founders leave with fortunes.' },
         fail: { cash: 150, attrs: { morale: -2 }, note: 'A fire sale under duress. The staff learn their futures from the rumour mill.' } }] },
-  { id: 'cr_lockdown', cat: 'crisis', w: 2, deadline: 2, title: 'Citywide Lockdown',
+  { id: 'cr_lockdown', cat: 'crisis', minDanger: 4, w: 2, deadline: 2, title: 'Citywide Lockdown',
     text: 'Plague, insurrection, or royal mourning — the gates close. The city holds its breath and so does the ledger.',
     solutions: [
       { label: 'Ride it out', desc: 'Rations, wages, patience.', pool: 'intellect', skill: 'none', asset: 0, steps: 1,
@@ -1303,7 +1303,7 @@ export const EVENT_DEFS = [
       { label: 'Smuggle through the walls', desc: 'The city sleeps; commerce doesn\'t.', pool: 'speed', skill: 'trained', asset: 0, steps: 1,
         success: { cash: 100, attrs: { danger: 2 }, note: 'Nightly ropes and rowboats. Profitable, terrifying, unrepeatable at dinner parties.' },
         fail: { cash: -150, attrs: { danger: 2, personnel: -2 }, note: 'The wall patrol is not bribable this season. The smugglers\' fine is paid in coin and dignity.' } }] },
-  { id: 'cr_fire', cat: 'crisis', w: 2, deadline: 1, title: 'FIRE!',
+  { id: 'cr_fire', cat: 'crisis', minDanger: 3, w: 2, deadline: 1, title: 'FIRE!',
     text: 'Not the annex. The main hall. It\'s in the walls. Everyone out, everything counts, now.',
     solutions: [
       { label: 'Evacuate and contain', desc: 'People first, walls second, goods last.', pool: 'speed', skill: 'trained', asset: 0, steps: 1,
@@ -1315,7 +1315,7 @@ export const EVENT_DEFS = [
       { label: 'Save the stock, let it burn', desc: 'The building is insured. The recipe is not.', pool: 'speed', skill: 'trained', asset: 0, steps: 1,
         success: { cash: 100, facilityCondition: -50, note: 'The stock, the ledgers, and the strongbox make it out. The shell is rebuilt with insurance money.' },
         fail: { cash: -100, facilityCondition: -50, attrs: { profit: -2 }, note: 'The strongbox is insured. The inventory is not. The paperwork says "act of gods," plural.' } }] },
-  { id: 'cr_defection', cat: 'crisis', w: 2, deadline: 1, title: 'Mass Defection',
+  { id: 'cr_defection', cat: 'crisis', minDanger: 4, w: 2, deadline: 1, title: 'Mass Defection',
     text: 'A rival offers the whole crew a signing bonus and a better canteen. A third have already said yes.',
     solutions: [
       { label: 'The counter-offer of the century', desc: 'Match, exceed, and make it personal.', pool: 'intellect', skill: 'specialized', asset: 1, steps: 1,
@@ -1327,7 +1327,7 @@ export const EVENT_DEFS = [
       { label: 'Fight the rival', desc: 'Contracts, lawyers, and a whisper campaign.', pool: 'intellect', skill: 'trained', asset: 0, steps: 1,
         success: { attrs: { marketing: 1, danger: -1 }, note: 'The rival\'s poaching contract is ruled unenforceable. The crew never even learns how close it came.' },
         fail: { cash: -100, attrs: { danger: 2, morale: -2 }, note: 'The legal war becomes a street war. Everyone picks a side; production picks neither.' } }] },
-  { id: 'cr_syndicate', cat: 'crisis', w: 1, deadline: 1, title: 'The Syndicate Ultimatum',
+  { id: 'cr_syndicate', cat: 'crisis', minDanger: 6, w: 1, deadline: 1, title: 'The Syndicate Ultimatum',
     text: 'The underworld syndicate offers "protection" at a price that looks exactly like ownership. The deadline is tonight.',
     solutions: [
       { label: 'Pay', desc: 'Live to fight in a stronger season.', pool: 'intellect', skill: 'none', asset: 0, steps: 1,
@@ -1339,7 +1339,7 @@ export const EVENT_DEFS = [
       { label: 'Go to the law', desc: 'The watch has a syndicate desk. Using it is a statement.', pool: 'intellect', skill: 'specialized', asset: 1, steps: 2,
         success: { attrs: { danger: -2, marketing: 1 }, note: 'A grand raid nets the syndicate\'s local board. The house is famous; the street is safe; the syndicate remembers elsewhere.' },
         fail: { cash: -200, attrs: { danger: 3, morale: -2 }, note: 'The watch is compromised. The syndicate learns exactly who complained, and the house learns what "protection" really meant.' } }] },
-  { id: 'cr_scandal', cat: 'crisis', w: 2, deadline: 2, title: 'The Scandal Erupts',
+  { id: 'cr_scandal', cat: 'crisis', minDanger: 4, w: 2, deadline: 2, title: 'The Scandal Erupts',
     text: 'The old rumor — the one everyone half-knew — is now printed, named, and sung. The house is infamous.',
     solutions: [
       { label: 'Total transparency', desc: 'Open the books, open the story, own it all.', pool: 'intellect', skill: 'trained', asset: 0, steps: 1,
@@ -1351,7 +1351,7 @@ export const EVENT_DEFS = [
       { label: 'Weather it in silence', desc: 'Stones fly; walls hold.', pool: 'intellect', skill: 'none', asset: 0, steps: 1,
         success: { cash: -40, note: 'A miserable season. The regulars stay. The story starves.' },
         fail: { cash: -100, attrs: { marketing: -2, morale: -2 }, note: 'Silence curdles into apparent guilt. The bard\'s ballad enters the permanent repertoire.' } }] },
-  { id: 'cr_supplychain', cat: 'crisis', w: 2, deadline: 2, title: 'Supply Chain Collapse',
+  { id: 'cr_supplychain', cat: 'crisis', minDanger: 3, w: 2, deadline: 2, title: 'Supply Chain Collapse',
     text: 'The road is closed, the river is low, and the warehouses are empty. The pipeline is dust.',
     solutions: [
       { label: 'Find another way', desc: 'A longer road, a friendlier river, a mountain pass.', pool: 'speed', skill: 'trained', asset: 1, steps: 1,
@@ -1363,7 +1363,7 @@ export const EVENT_DEFS = [
       { label: 'Ration and hibernate', desc: 'Half rations, half hours, half price. Survive.', pool: 'intellect', skill: 'none', asset: 0, steps: 1,
         success: { cash: -100, attrs: { morale: 1 }, note: 'The house shrinks to its loyal core and waits. The reopening feels like a resurrection.' },
         fail: { cash: -180, attrs: { morale: -3, personnel: -2 }, note: 'The hibernation becomes a slow death. The best people leave for warmer houses.' } }] },
-  { id: 'cr_regime', cat: 'crisis', w: 1, deadline: 2, title: 'Regime Change',
+  { id: 'cr_regime', cat: 'crisis', minDanger: 5, w: 1, deadline: 2, title: 'Regime Change',
     text: 'The old order falls in a fortnight of banners and bonfires. Licenses, contracts, and patrons are all suddenly negotiable.',
     solutions: [
       { label: 'Keep heads down', desc: 'No flags, no feasts, no faction.', pool: 'intellect', skill: 'none', asset: 0, steps: 1,

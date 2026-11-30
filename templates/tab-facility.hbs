@@ -37,7 +37,7 @@
       <div class="cb-fac-body">
         <div class="cb-fac-stat">
           <div class="cb-fac-stat-head">
-            <span class="cb-fac-stat-label"><i class="fas fa-hammer"></i> {{localize "CYBUS.Fac.Condition"}}</span>
+            <span class="cb-fac-stat-label"><i class="fas fa-hammer"></i> {{localize "CYBUS.Fac.Condition"}}{{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Fac.ConditionHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Fac.ConditionHint"}}</span></button>{{/if}}</span>
             <span class="cb-fac-cond-val">{{f.condition}}%</span>
           </div>
           <div class="cb-fac-gauge"><div class="cb-fac-gauge-fill{{#if (lt f.condition 35)}} low{{/if}}" style="width: {{f.condition}}%"></div></div>
@@ -49,7 +49,7 @@
         </div>
         <div class="cb-fac-stat">
           <div class="cb-fac-stat-head">
-            <span class="cb-fac-stat-label"><i class="fas fa-users"></i> {{localize "CYBUS.Fac.Capacity"}}</span>
+            <span class="cb-fac-stat-label"><i class="fas fa-users"></i> {{localize "CYBUS.Fac.Capacity"}}{{#if ../hints}}<button type="button" class="cb-info" aria-label="{{localize "CYBUS.Fac.CapacityHint"}}"><i class="fas fa-circle-question"></i><span class="cb-tip">{{localize "CYBUS.Fac.CapacityHint"}}</span></button>{{/if}}</span>
             {{#if ../canEdit}}
             <input class="cb-num cb-fac-cap-input" type="number" min="0" value="{{f.capacity}}" data-edit="fac.{{f.id}}.capacity">
             {{else}}

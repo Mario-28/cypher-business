@@ -31,6 +31,7 @@ export function createBusiness(name) {
     name: name || 'New Business',
     description: '',
     banner: null,              // image path (Foundry file picker) or null
+    logo: null,                // square identity image, shown before the name on Main
     createdAt: Date.now(),
     managers: [],              // user ids allowed to run weeks / edit
     attributes: defaultAttributes(),
@@ -120,6 +121,7 @@ export function migrate(state) {
     if (!Array.isArray(b.staff?.workers)) b.staff = { workers: [] };
     if (!Array.isArray(b.leadership?.roles)) b.leadership = skel.leadership;
     b.banner ??= null;
+    b.logo ??= null;
     b.leadWorkers ??= defaultLeadWorkers();
     for (const w of b.staff?.workers ?? []) {
       if (typeof w.productivity !== 'number' && typeof w.quality === 'number') w.productivity = clampInt(w.quality, 0, 10);
@@ -295,6 +297,51 @@ export function canManage(business, user) {
 }
 
 // ─── mutations (operate on a draft; caller saves) ──────────────────────────
+
+/** v1.55 — one-level week undo. Stash a pre-week snapshot on the business;
+ *  `takeWeekUndo` pops it. Pure — callers deepClone.
+ *  v1.57 — symmetric one-level redo: undoing stashes the state it replaced,
+ *  redoing pops it back (and re-stashes the undone state as undo again). */
+export function setWeekUndo(business, snapshot, label) {
+  business.story = business.story ?? { pending: [], journal: [] };
+  business.story.weekUndo = { snapshot, label, at: Date.now() };
+}
+
+export function takeWeekUndo(business) {
+  const undo = business?.story?.weekUndo ?? null;
+  if (undo) delete business.story.weekUndo;
+  return undo;
+}
+
+export function setWeekRedo(business, snapshot, label) {
+  business.story = business.story ?? { pending: [], journal: [] };
+  business.story.weekRedo = { snapshot, label, at: Date.now() };
+}
+
+export function takeWeekRedo(business) {
+  const redo = business?.story?.weekRedo ?? null;
+  if (redo) delete business.story.weekRedo;
+  return redo;
+}
+
+export function clearWeekRedo(business) {
+  if (business?.story?.weekRedo) delete business.story.weekRedo;
+}
+
+/** v1.59 — reset a business to its starting point: a freshly-created body,
+ * keeping only its identity (id/name/description/banner/logo/managers).
+ * Mechanics all revert to defaults; the log starts over with a single entry
+ * noting the reset. Pure — callers persist. */
+export function resetBusiness(business) {
+  const fresh = createBusiness(business.name);
+  fresh.id = business.id;
+  fresh.description = business.description ?? '';
+  fresh.banner = business.banner ?? null;
+  fresh.logo = business.logo ?? null;
+  fresh.managers = [...(business.managers ?? [])];
+  addLog(fresh, 'business', 'The ledger was wiped clean — the house starts again from day one.');
+  return fresh;
+}
 
 export function addLog(business, type, text, label = null) {
   business.log.unshift({ id: uid('log'), week: business.week.index, label, type, text, at: Date.now() });

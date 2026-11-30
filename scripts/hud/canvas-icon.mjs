@@ -17,10 +17,12 @@ export class CbCanvasIcon {
   static instance = null;
   static _hooksBound = false;
 
-  /** Create the singleton icon when the client setting allows it. */
+  /** Create the singleton icon when the client setting allows it AND the
+   *  GM-side playersAccess switch leaves this user in (GMs always pass). */
   static init() {
     CbCanvasIcon.#bindHooks();
-    const show = game.settings.get(MODULE_ID, 'showCanvasIcon');
+    const allowed = game.user.isGM || game.settings.get(MODULE_ID, 'playersAccess');
+    const show = game.settings.get(MODULE_ID, 'showCanvasIcon') && allowed;
     if (show && !CbCanvasIcon.instance) CbCanvasIcon.instance = new CbCanvasIcon();
     if (!show && CbCanvasIcon.instance) CbCanvasIcon.instance.destroy();
   }
@@ -39,6 +41,13 @@ export class CbCanvasIcon {
         icon.element.setAttribute('data-cb-theme', setting.value ?? DEFAULT_THEME);
       } else if (setting.key === `${MODULE_ID}.showCanvasIcon`) {
         CbCanvasIcon.init();
+      } else if (setting.key === `${MODULE_ID}.playersAccess`) {
+        // GM flipped the master switch: rebuild the medallion for this user,
+        // redraw the token-controls column (tool button appears/disappears),
+        // and yank any open business window from players
+        CbCanvasIcon.init();
+        ui.controls?.render();
+        closeAppsForPlayers();
       }
     });
   }
